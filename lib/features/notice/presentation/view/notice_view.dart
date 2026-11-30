@@ -117,7 +117,7 @@ class _FalletterNoticeViewState extends ConsumerState<FalletterNoticeView> {
               appBarAction: AppBarAction.brickCount,
               count: brickCount,
             ),
-            SizedBox(height: 20),
+            SizedBox(height: 10),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _refreshNotices,

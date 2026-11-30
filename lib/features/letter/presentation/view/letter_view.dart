@@ -123,11 +123,15 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
                                 children: [
                                   TextSpan(
                                     text: '${_contentController.text.length}',
-                                    style: FalletterTextStyle.body2.copyWith(color: context.textColor),
+                                    style: FalletterTextStyle.body2.copyWith(
+                                      color: context.textColor,
+                                    ),
                                   ),
                                   TextSpan(
                                     text: '/200',
-                                    style: FalletterTextStyle.body2.copyWith(color: FalletterColor.gray500),
+                                    style: FalletterTextStyle.body2.copyWith(
+                                      color: FalletterColor.gray500,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -154,9 +158,12 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 20,
+                ).copyWith(bottom: 35),
                 child: CustomElevatedButton(
                   width: double.infinity,
+                  isLoading: isSending,
                   onPressed: (isNextStep && receptionId != null && !isSending)
                       ? () async {
                           setState(() {
@@ -165,11 +172,15 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
 
                           try {
                             final request = LetterModel(
-                                content: _contentController.text,
-                                receptionId: receptionId!
+                              content: _contentController.text,
+                              receptionId: receptionId!,
                             );
-                            await ref.read(sendLetterProvider.notifier).sendLetter(request);
-                            await ref.read(letterProvider.notifier).updateLetterCount(-1);
+                            await ref
+                                .read(sendLetterProvider.notifier)
+                                .sendLetter(request);
+                            await ref
+                                .read(letterProvider.notifier)
+                                .updateLetterCount(-1);
                             await showDialog(
                               barrierColor: context.bgColor.withOpacity(0.7),
                               context: context,
@@ -183,7 +194,7 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
                               name = null;
                             });
                             _enabled();
-                          } catch(e) {
+                          } catch (e) {
                             errorSnackBar(context, '전송 중 오류가 발생했습니다.');
                           } finally {
                             setState(() {
@@ -195,7 +206,6 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
                   child: Text('레터 전송하기'),
                 ),
               ),
-              const SizedBox(height: 36),
             ],
           ),
         ),

@@ -6,6 +6,7 @@ import 'package:falletter_mobile_v2/core/constants/text_style.dart';
 import 'package:falletter_mobile_v2/core/components/button/content_card_button.dart';
 import 'package:falletter_mobile_v2/core/providers/auth_status_provider.dart';
 import 'package:falletter_mobile_v2/core/providers/bottom_nav_provider.dart';
+import 'package:falletter_mobile_v2/core/providers/suspend_guard.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/provider/signup_provider.dart';
@@ -40,6 +41,9 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView> {
     _scrollController = ScrollController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!context.mounted) return;
+      if (await enforceSuspensionCheck(context, ref)) return;
+
       final user = await ref.read(userApiService).getUserInfo();
       final theme = AppThemeParser.fromString(user.theme);
       ref.read(themeProvider.notifier).changeTheme(theme);
@@ -133,6 +137,7 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView> {
       body: Column(
         children: [
           const MainHeader(),
+          SizedBox(height: 10),
           Expanded(
             child: RefreshIndicator(
               backgroundColor: context.cardBg,
@@ -142,6 +147,7 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView> {
               },
               child: ListView.builder(
                 controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.zero,
                 itemCount: posts.length,
                 itemBuilder: (BuildContext context, int index) {

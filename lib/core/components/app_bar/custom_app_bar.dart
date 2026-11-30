@@ -61,7 +61,7 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   children: [
                     SvgPicture.asset(
                       themeColors.brickSvg,
-                      height: 35,
+                      height: 32,
                       width: 36,
                     ),
                     SizedBox(width: width),
@@ -72,7 +72,7 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   children: [
                     SvgPicture.asset(
                       themeColors.letterSvg,
-                      height: 24,
+                      height: 26,
                       width: 35,
                     ),
                     const SizedBox(width: width),

@@ -141,51 +141,61 @@ class _ReportModalState extends ConsumerState<ReportModal> {
               ),
               ListenableBuilder(
                 listenable: _reportController,
-                builder: (context, child) => GestureDetector(
-                  onTap: isReportEnabled
-                      ? () async {
-                          if (_isSubmitting) return;
-                          _isSubmitting = true;
-                          try {
-                            await widget.onReport(_reportController.text.trim());
-                            if (!context.mounted) return;
-                            successSnackBar(context, '신고가 접수되었습니다.');
-                            Navigator.of(context).pop();
-                            _reportController.clear();
-                          } on DioException catch (e) {
-                            if (!context.mounted) return;
-                            errorSnackBar(
-                              context,
-                              e.response?.statusCode == 409
-                                  ? widget.duplicateMessage
-                                  : '신고에 실패했습니다.',
-                            );
-                            Navigator.of(context).pop();
-                            _reportController.clear();
-                          } finally {
-                            _isSubmitting = false;
+                builder: (context, child) {
+                  final bool isActive = isReportEnabled && !_isSubmitting;
+                  return GestureDetector(
+                    onTap: isActive
+                        ? () async {
+                            setState(() {
+                              _isSubmitting = true;
+                            });
+                            try {
+                              await widget.onReport(
+                                _reportController.text.trim(),
+                              );
+                              if (!context.mounted) return;
+                              successSnackBar(context, '신고가 접수되었습니다.');
+                              Navigator.of(context).pop();
+                              _reportController.clear();
+                            } on DioException catch (e) {
+                              if (!context.mounted) return;
+                              errorSnackBar(
+                                context,
+                                e.response?.statusCode == 409
+                                    ? widget.duplicateMessage
+                                    : '신고에 실패했습니다.',
+                              );
+                              Navigator.of(context).pop();
+                              _reportController.clear();
+                            } finally {
+                              if (mounted) {
+                                setState(() {
+                                  _isSubmitting = false;
+                                });
+                              }
+                            }
                           }
-                        }
-                      : null,
-                  child: Container(
-                    width: 350,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: isReportEnabled
-                          ? FalletterColor.error
-                          : context.disabledFillColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text(
-                        '신고',
-                        style: FalletterTextStyle.subTitle2.copyWith(
-                          color: FalletterColor.white,
+                        : null,
+                    child: Container(
+                      width: 350,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? FalletterColor.error
+                            : context.disabledFillColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          _isSubmitting ? '처리 중…' : '신고',
+                          style: FalletterTextStyle.subTitle2.copyWith(
+                            color: FalletterColor.white,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ],
           ),

@@ -1,5 +1,8 @@
 import 'package:falletter_mobile_v2/core/components/button/content_card_button.dart';
+import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
+import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/features/announcement/presentation/provider/announcement_provider.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
 import 'package:flutter/material.dart';
@@ -26,11 +29,19 @@ class _AnnouncementViewState extends ConsumerState<AnnouncementView> {
   Widget build(BuildContext context) {
     final metaTextStyle = FalletterTextStyle.body4;
     final notices = ref.watch(announcementProvider);
+    final themeColors = appThemeColors[ref.watch(themeProvider)]!;
     return Scaffold(
-      body: ListView.builder(
-        padding: EdgeInsets.zero,
-        itemCount: notices.length,
-        itemBuilder: (BuildContext context, int index) {
+      body: RefreshIndicator(
+        backgroundColor: context.cardBg,
+        color: themeColors.primaryColor,
+        onRefresh: () async {
+          await ref.read(announcementProvider.notifier).loadAnnouncementList();
+        },
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: notices.length,
+          itemBuilder: (BuildContext context, int index) {
           final notice = notices[index];
           return ContentCardButton(
             child: Padding(
@@ -54,7 +65,8 @@ class _AnnouncementViewState extends ConsumerState<AnnouncementView> {
               context.push('/notification/detail', extra: notice.id);
             },
           );
-        },
+          },
+        ),
       ),
     );
   }

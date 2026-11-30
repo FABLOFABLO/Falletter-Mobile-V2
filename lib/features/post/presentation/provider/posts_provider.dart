@@ -21,7 +21,7 @@ class PostsNotifier extends StateNotifier<List<PostModel>> {
   Future<void> loadPosts() async {
     try {
       final posts = await apiService.getPostList();
-      state = posts;
+      state = posts.where((post) => !post.isDeleted).toList();
     } catch (e) {
       throw Exception('게시글 목록 불러오기에 실패했습니다.');
     }

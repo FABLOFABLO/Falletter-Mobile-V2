@@ -23,17 +23,9 @@ class AnnouncementApiService {
   }
 
   Future<AnnouncementDetailModel> getNotice(int announcementId) async {
-    try {
-      final response = await dio.get(
-        '${ApiEndpoints.announcement}/$announcementId',
-      );
-
-      if (response.statusCode == 200) {
-        return AnnouncementDetailModel.fromJson(response.data);
-      }
-      throw Exception('공지사항 조회 실패');
-    } catch (e) {
-      throw Exception('공지사항 조회 실패');
-    }
+    final response = await dio.get(
+      '${ApiEndpoints.announcement}/$announcementId',
+    );
+    return AnnouncementDetailModel.fromJson(response.data);
   }
 }

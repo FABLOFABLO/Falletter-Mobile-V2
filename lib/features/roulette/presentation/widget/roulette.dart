@@ -83,18 +83,21 @@ class _RouletteState extends ConsumerState<Roulette>
     _targetAngle = _startAngle + (rotationDegrees * pi / 180);
 
     _controller.reset();
-    _controller.forward().then((_) {
+    _controller.forward().then((_) async {
       if (!mounted) return;
 
       final manager = ref.read(rouletteManagerProvider.notifier);
 
-      manager.stopSpin();
       manager.updateFinalAngle(_targetAngle);
 
       setState(() {
         selectedIndex = prizeIndex;
       });
-      applyReward();
+
+      await applyReward();
+
+      if (!mounted) return;
+      manager.stopSpin();
     });
   }
 
@@ -103,7 +106,7 @@ class _RouletteState extends ConsumerState<Roulette>
     return _startAngle + (_targetAngle - _startAngle) * t;
   }
 
-  void applyReward() async {
+  Future<void> applyReward() async {
     final reward = rewards[selectedIndex];
     final letterNotifier = ref.read(letterProvider.notifier);
     final brickNotifier = ref.read(brickCountProvider.notifier);

@@ -1,3 +1,4 @@
+import 'package:falletter_mobile_v2/core/components/app_bar/custom_app_bar.dart';
 import 'package:falletter_mobile_v2/core/components/button/elevated_button.dart';
 import 'package:falletter_mobile_v2/core/components/icon/field_icon.dart';
 import 'package:falletter_mobile_v2/core/components/text_form_field/text_form_field.dart';
@@ -5,16 +6,13 @@ import 'package:falletter_mobile_v2/core/components/text_form_field/text_form_fi
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/providers/account_scope.dart';
 import 'package:falletter_mobile_v2/core/providers/auth_status_provider.dart';
+import 'package:falletter_mobile_v2/core/providers/suspend_guard.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
-import 'package:falletter_mobile_v2/features/answer/presentation/provider/answer_provider.dart';
-import 'package:falletter_mobile_v2/features/answer/presentation/provider/progress_provider.dart';
-import 'package:falletter_mobile_v2/features/timer/presentation/provider/answer_timer_provider.dart';
-import 'package:falletter_mobile_v2/features/timer/presentation/provider/roulette_timer_provider.dart';
 import 'package:falletter_mobile_v2/features/user/presentation/provider/student_provider.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/provider/sign_in_provider.dart';
-import 'package:falletter_mobile_v2/features/user/presentation/provider/user_info_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,7 +49,9 @@ class _SigninViewState extends ConsumerState<SigninView> {
   static const SizedBox smallSpacing = SizedBox(height: 8);
 
   void enabled() {
-    ref.read(signInProvider.notifier).enabledButton(_emailController.text.trim(), _passwordController.text);
+    ref
+        .read(signInProvider.notifier)
+        .enabledButton(_emailController.text.trim(), _passwordController.text);
   }
 
   Widget pwCheck() {
@@ -71,17 +71,17 @@ class _SigninViewState extends ConsumerState<SigninView> {
     final isEnabled = ref.watch(
       signInProvider.select((enabled) => enabled.isValid),
     );
+    final isLoading = ref.watch(signInProvider.select((s) => s.isLoading));
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
+        appBar: CustomAppBar(icon: true),
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: IntrinsicHeight(
                     child: Padding(
                       padding: EdgeInsets.only(
@@ -108,7 +108,9 @@ class _SigninViewState extends ConsumerState<SigninView> {
                             maxLines: 1,
                             decoration: InputDecoration(
                               hintText: '이메일을 입력해주세요.',
-                              suffixIconConstraints: const BoxConstraints(minWidth: 60),
+                              suffixIconConstraints: const BoxConstraints(
+                                minWidth: 60,
+                              ),
                               suffixIcon: FieldIcon.emailText(),
                             ),
                           ),
@@ -138,7 +140,8 @@ class _SigninViewState extends ConsumerState<SigninView> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('아직 계정이 없으신가요?  ',
+                              Text(
+                                '아직 계정이 없으신가요?  ',
                                 style: baseStyle.copyWith(
                                   color: FalletterColor.gray700,
                                 ),
@@ -155,37 +158,52 @@ class _SigninViewState extends ConsumerState<SigninView> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 20),
                             child: CustomElevatedButton(
+                              isLoading: isLoading,
                               onPressed: isEnabled
                                   ? () async {
-                                final success = await ref.read(signInProvider.notifier).signIn(
-                                  email: _emailController.text.trim(),
-                                  password: _passwordController.text.trim(),
-                                );
-                                if (success) {
-                                  ref.invalidate(authStatusProvider);
-                                  ref.invalidate(userInfoProvider);
-                                  ref.invalidate(progressProvider);
-                                  ref.invalidate(questionListProvider);
-                                  ref.invalidate(allNamesProvider);
-                                  ref.invalidate(selectQuestionListProvider);
-                                  ref.invalidate(currentChoicesProvider);
-                                  ref.invalidate(answerTimerProvider);
-                                  ref.invalidate(rouletteTimerProvider);
-                                  final user = await ref.read(userApiService).getUserInfo();
-                                  final theme = AppThemeParser.fromString(user.theme);
-                                  ref.read(themeProvider.notifier).changeTheme(theme);
-                                  context.go(RoutePaths.main);
-                                } else {
-                                  setState(() {
-                                    errorMessage =
-                                    '이메일 또는 비밀번호가 일치하지 않습니다.';
-                                  });
-                                }
-                              }
+                                      setState(() {
+                                        errorMessage = '';
+                                      });
+                                      final success = await ref
+                                          .read(signInProvider.notifier)
+                                          .signIn(
+                                            email: _emailController.text.trim(),
+                                            password: _passwordController.text
+                                                .trim(),
+                                          );
+                                      if (success) {
+                                        if (!context.mounted) return;
+                                        if (await enforceSuspensionCheck(
+                                          context,
+                                          ref,
+                                        )) {
+                                          return;
+                                        }
+                                        invalidateAccountScope(ref);
+                                        final user = await ref
+                                            .read(userApiService)
+                                            .getUserInfo();
+                                        final theme = AppThemeParser.fromString(
+                                          user.theme,
+                                        );
+                                        ref
+                                            .read(themeProvider.notifier)
+                                            .changeTheme(theme);
+                                        if (!context.mounted) return;
+                                        context.go(RoutePaths.main);
+                                      } else {
+                                        setState(() {
+                                          errorMessage =
+                                              '이메일 또는 비밀번호가 일치하지 않습니다.';
+                                        });
+                                      }
+                                    }
                                   : null,
                               child: Text(
                                 '로그인하기',
-                                style: TextStyle(color: context.reverseTextColor),
+                                style: TextStyle(
+                                  color: context.reverseTextColor,
+                                ),
                               ),
                             ),
                           ),

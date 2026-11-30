@@ -27,4 +27,17 @@ class SuspendNotifier extends StateNotifier<List<SuspendModel>> {
       throw Exception('정지/경고 목록 조회에 실패했습니다.');
     }
   }
+
+  Future<SuspendModel?> getActiveSuspension() async {
+    final suspendList = await apiService.getSuspendAll();
+
+    SuspendModel? latest;
+    for (final suspend in suspendList) {
+      if (!suspend.isActiveSuspension) continue;
+      if (latest == null || suspend.endDate.isAfter(latest.endDate)) {
+        latest = suspend;
+      }
+    }
+    return latest;
+  }
 }

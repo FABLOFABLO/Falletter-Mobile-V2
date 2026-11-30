@@ -80,12 +80,15 @@ final currentChoicesProvider = FutureProvider<List<StudentModel>>((ref) {
         data: (user) {
           final filtered = students.where((e) => e.id != user.id).toList();
 
+          if (filtered.isEmpty) return <StudentModel>[];
+
           final start = progress.value!.currentIndex * 4;
           final result = filtered.skip(start).take(4).toList();
 
-          if (result.length < 4) {
-            final remain = 4 - result.length;
-            result.addAll(filtered.take(remain));
+          var i = 0;
+          while (result.length < 4) {
+            result.add(filtered[i % filtered.length]);
+            i++;
           }
 
           return result;
