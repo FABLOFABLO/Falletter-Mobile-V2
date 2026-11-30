@@ -32,13 +32,15 @@ class FalletterMainView extends ConsumerStatefulWidget {
   ConsumerState<FalletterMainView> createState() => _FalletterMainViewState();
 }
 
-class _FalletterMainViewState extends ConsumerState<FalletterMainView> {
+class _FalletterMainViewState extends ConsumerState<FalletterMainView>
+    with WidgetsBindingObserver {
   late ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    WidgetsBinding.instance.addObserver(this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!context.mounted) return;
@@ -83,8 +85,19 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+
+    Future.microtask(() async {
+      if (!mounted) return;
+      await enforceSuspensionCheck(context, ref);
+    });
   }
 
   void resetScroll() {
