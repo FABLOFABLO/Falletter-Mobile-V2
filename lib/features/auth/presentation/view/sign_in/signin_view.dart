@@ -173,10 +173,23 @@ class _SigninViewState extends ConsumerState<SigninView> {
                                           );
                                       if (success) {
                                         if (!context.mounted) return;
-                                        if (await enforceSuspensionCheck(
-                                          context,
-                                          ref,
-                                        )) {
+                                        final suspensionResult =
+                                            await enforceSuspensionCheck(
+                                              context,
+                                              ref,
+                                              blockOnFailure: true,
+                                            );
+                                        if (suspensionResult ==
+                                            SuspensionCheckResult.suspended) {
+                                          return;
+                                        }
+                                        if (suspensionResult ==
+                                            SuspensionCheckResult.checkFailed) {
+                                          if (!context.mounted) return;
+                                          setState(() {
+                                            errorMessage =
+                                                '일시적인 오류로 로그인할 수 없어요.\n잠시 후 다시 시도해주세요.';
+                                          });
                                           return;
                                         }
                                         invalidateAccountScope(ref);

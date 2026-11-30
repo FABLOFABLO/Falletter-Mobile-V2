@@ -62,7 +62,13 @@ class _SplashViewState extends ConsumerState<SplashView> {
               data: (_) {
                 WidgetsBinding.instance.addPostFrameCallback((_) async {
                   if (!context.mounted) return;
-                  if (await enforceSuspensionCheck(context, ref)) return;
+                  final suspensionResult = await enforceSuspensionCheck(
+                    context,
+                    ref,
+                  );
+                  if (suspensionResult == SuspensionCheckResult.suspended) {
+                    return;
+                  }
                   if (context.mounted) {
                     context.go(RoutePaths.main);
                   }

@@ -42,7 +42,8 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!context.mounted) return;
-      if (await enforceSuspensionCheck(context, ref)) return;
+      final suspensionResult = await enforceSuspensionCheck(context, ref);
+      if (suspensionResult == SuspensionCheckResult.suspended) return;
 
       final user = await ref.read(userApiService).getUserInfo();
       final theme = AppThemeParser.fromString(user.theme);
