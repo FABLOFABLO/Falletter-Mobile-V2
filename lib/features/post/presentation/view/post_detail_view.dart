@@ -9,6 +9,8 @@ import 'package:falletter_mobile_v2/core/components/text_form_field/text_form_fi
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
+import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
 import 'package:falletter_mobile_v2/features/block/presentation/provider/block_provider.dart';
@@ -41,7 +43,9 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
   void initState() {
     _commentController.addListener(_onChanged);
     Future.microtask(() {
-      ref.read(postsDetailProvider.notifier).loadDetailPost(widget.postId);
+      ref
+          .read(postsDetailProvider.notifier)
+          .loadDetailPost(widget.postId, reset: true);
     });
     super.initState();
   }
@@ -78,6 +82,7 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
   Widget build(BuildContext context) {
     final post = ref.watch(postsDetailProvider);
     final myInfo = ref.watch(userInfoProvider);
+    final themeColors = appThemeColors[ref.watch(themeProvider)]!;
 
     if (post == null) {
       return Container(
@@ -316,9 +321,18 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
             ),
             SizedBox(height: 10),
             Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.zero,
-                itemCount: post.comment.length,
+              child: RefreshIndicator(
+                backgroundColor: context.cardBg,
+                color: themeColors.primaryColor,
+                onRefresh: () async {
+                  await ref
+                      .read(postsDetailProvider.notifier)
+                      .loadDetailPost(widget.postId);
+                },
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: post.comment.length,
                 itemBuilder: (BuildContext context, int index) {
                   final comment = post.comment[index];
                   return ContentCardButton(
@@ -376,6 +390,7 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
                     onTap: () {},
                   );
                 },
+                ),
               ),
             ),
             Divider(thickness: 0.5),

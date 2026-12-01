@@ -31,24 +31,24 @@ class _BlockViewState extends ConsumerState<BlockView> {
 
     return Scaffold(
       appBar: CustomAppBar(icon: true),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text('차단한 게시글', style: FalletterTextStyle.title2),
-          ),
-          SizedBox(height: 24),
-          Expanded(
-            child: blockedAsync.when(
-              loading: () => loadingCircularIndicator(ref),
-              error: (_, __) => stateMessage(StateMessages.loadFailed),
-              data: (blocked) {
-                if (blocked.isEmpty) {
-                  return stateMessage('차단한 게시글이 없어요.');
-                }
-                return ListView.separated(
+      body: blockedAsync.when(
+        loading: () => loadingCircularIndicator(ref),
+        error: (_, __) => stateMessage(StateMessages.loadFailed),
+        data: (blocked) {
+          if (blocked.isEmpty) {
+            return stateMessage('차단한 게시글이 없어요.');
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text('차단한 게시글', style: FalletterTextStyle.title2),
+              ),
+              SizedBox(height: 24),
+              Expanded(
+                child: ListView.separated(
                   itemCount: blocked.length,
                   itemBuilder: (BuildContext context, int index) {
                     final item = blocked[index];
@@ -65,11 +65,11 @@ class _BlockViewState extends ConsumerState<BlockView> {
                   separatorBuilder: (BuildContext context, int index) {
                     return const SizedBox(height: 8);
                   },
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

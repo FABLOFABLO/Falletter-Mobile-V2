@@ -21,6 +21,7 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
   final int maxLength = 200;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -37,8 +38,8 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
   }
 
   bool get isEnabled =>
-      _titleController.text.trim().isNotEmpty
-          && _contentController.text.trim().isNotEmpty;
+      _titleController.text.trim().isNotEmpty &&
+      _contentController.text.trim().isNotEmpty;
 
   void _onChanged() {
     setState(() {});
@@ -77,13 +78,23 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                             style: FalletterTextStyle.subTitle1,
                           ),
                           Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: '${_contentController.text.length}', style: FalletterTextStyle.body2.copyWith(color: context.textColor)),
-                                  TextSpan(text: '/$maxLength', style: FalletterTextStyle.body2.copyWith(color: FalletterColor.gray500))
-                                ]
-                              )
-                          )
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${_contentController.text.length}',
+                                  style: FalletterTextStyle.body2.copyWith(
+                                    color: context.textColor,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '/$maxLength',
+                                  style: FalletterTextStyle.body2.copyWith(
+                                    color: FalletterColor.gray500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                       SizedBox(height: 10),
@@ -91,7 +102,10 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                         controller: _contentController,
                         maxLength: maxLength,
                         maxLines: 9,
-                        decoration: InputDecoration(counterText: '', hintText: '부적절하거나 불쾌감을 줄 수 있는 컨텐츠는\n제재를 받을 수 있습니다'),
+                        decoration: InputDecoration(
+                          counterText: '',
+                          hintText: '부적절하거나 불쾌감을 줄 수 있는 컨텐츠는\n제재를 받을 수 있습니다',
+                        ),
                       ),
                     ],
                   ),
@@ -99,17 +113,31 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20).copyWith(bottom: 35),
+              padding: EdgeInsets.symmetric(
+                horizontal: 20,
+              ).copyWith(bottom: 50),
               child: CustomElevatedButton(
                 width: double.infinity,
+                isLoading: _isSubmitting,
                 onPressed: isEnabled
                     ? () async {
-                  final postId = await ref.read(postsProvider.notifier).addPost(
-                      _titleController.text,
-                      _contentController.text
-                  );
-                  context.pushReplacement('${RoutePaths.main}/detail', extra: postId);
-                }
+                        setState(() => _isSubmitting = true);
+                        try {
+                          final postId = await ref
+                              .read(postsProvider.notifier)
+                              .addPost(
+                                _titleController.text,
+                                _contentController.text,
+                              );
+                          if (!context.mounted) return;
+                          context.pushReplacement(
+                            '${RoutePaths.main}/detail',
+                            extra: postId,
+                          );
+                        } finally {
+                          if (mounted) setState(() => _isSubmitting = false);
+                        }
+                      }
                     : null,
                 child: Text('글 등록하기'),
               ),

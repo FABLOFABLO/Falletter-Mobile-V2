@@ -9,11 +9,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SignInState {
   final bool isValid;
+  final bool isLoading;
 
-  SignInState({this.isValid = false});
+  SignInState({this.isValid = false, this.isLoading = false});
 
-  SignInState copyWith({bool? isValid}) {
-    return SignInState(isValid: isValid ?? this.isValid);
+  SignInState copyWith({bool? isValid, bool? isLoading}) {
+    return SignInState(
+      isValid: isValid ?? this.isValid,
+      isLoading: isLoading ?? this.isLoading,
+    );
   }
 }
 
@@ -45,6 +49,8 @@ class SignInNotifier extends Notifier<SignInState> {
   }
 
   Future<bool> signIn({required String email, required String password}) async {
+    if (state.isLoading) return false;
+    state = state.copyWith(isLoading: true);
     try {
       final token = await apiService.signin(
           email: email,
@@ -62,6 +68,8 @@ class SignInNotifier extends Notifier<SignInState> {
       return true;
     } catch(e) {
       return false;
+    } finally {
+      state = state.copyWith(isLoading: false);
     }
   }
 }

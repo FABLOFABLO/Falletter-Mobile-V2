@@ -13,6 +13,8 @@ class CustomElevatedButton extends ConsumerWidget {
   final VoidCallback? onPressed;
   final Gradient? gradient;
   final Color? textColor;
+  final bool isLoading;
+  final String loadingText;
   final Widget child;
 
   const CustomElevatedButton({
@@ -22,12 +24,14 @@ class CustomElevatedButton extends ConsumerWidget {
     this.onPressed,
     this.gradient,
     this.textColor,
+    this.isLoading = false,
+    this.loadingText = '처리 중…',
     required this.child,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool isEnabled = onPressed != null;
+    final bool isEnabled = onPressed != null && !isLoading;
     final selectedTheme = ref.watch(themeProvider);
     final themeColors = appThemeColors[selectedTheme]!;
 
@@ -39,7 +43,7 @@ class CustomElevatedButton extends ConsumerWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: isEnabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
           disabledBackgroundColor: Colors.transparent,
@@ -48,25 +52,30 @@ class CustomElevatedButton extends ConsumerWidget {
           overlayColor: Colors.transparent,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: DefaultTextStyle(
           style: _getTextStyle(context, isEnabled, ref),
           textAlign: TextAlign.center,
-          child: child,
+          child: isLoading ? Text(loadingText) : child,
         ),
       ),
     );
   }
 
-  Gradient _getGradient(bool isEnabled, ThemeColors themeColors, BuildContext context, WidgetRef ref) {
+  Gradient _getGradient(
+    bool isEnabled,
+    ThemeColors themeColors,
+    BuildContext context,
+    WidgetRef ref,
+  ) {
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
 
     if (!isEnabled) {
-      final disabledColor = isDark ? FalletterColor.gray800 : FalletterColor.gray300;
+      final disabledColor = isDark
+          ? FalletterColor.gray800
+          : FalletterColor.gray300;
       return FalletterGradient.horizontal([disabledColor, disabledColor]);
     }
     return gradient ?? themeColors.button;
@@ -79,7 +88,9 @@ class CustomElevatedButton extends ConsumerWidget {
     return FalletterTextStyle.button.copyWith(
       color: isEnabled
           ? (textColor ?? context.reverseTextColor)
-          : isDark ? FalletterColor.gray500 : FalletterColor.middleWhite,
+          : isDark
+          ? FalletterColor.gray500
+          : FalletterColor.middleWhite,
     );
   }
 }

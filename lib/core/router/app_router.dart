@@ -123,6 +123,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'create',
+                    parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, __) => const PostCreateView(),
                   ),
                   GoRoute(

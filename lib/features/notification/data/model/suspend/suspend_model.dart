@@ -22,4 +22,7 @@ class SuspendModel {
       endDate: DateTime.parse(json['endDate'] + 'Z').toLocal(),
     );
   }
+
+  bool get isActiveSuspension =>
+      type == 'BLOCK' && DateTime.now().isBefore(endDate);
 }

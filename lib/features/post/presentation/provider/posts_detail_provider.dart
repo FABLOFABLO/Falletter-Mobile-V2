@@ -22,7 +22,8 @@ class PostsDetailNotifier extends StateNotifier<PostDetailModel?> {
 
   PostsDetailNotifier(this.ref, this.apiService) : super(null);
 
-  Future<void> loadDetailPost(int postId) async {
+  Future<void> loadDetailPost(int postId, {bool reset = false}) async {
+    if (reset) state = null;
     try {
       final post = await apiService.getDetailPost(postId);
       state = post;
