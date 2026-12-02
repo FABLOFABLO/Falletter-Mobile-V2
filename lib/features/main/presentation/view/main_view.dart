@@ -1,5 +1,6 @@
 import 'package:falletter_mobile_v2/core/components/button/floating_button.dart';
 import 'package:falletter_mobile_v2/core/components/header/main_header.dart';
+import 'package:falletter_mobile_v2/core/components/progress/loading_circular_indicator.dart';
 import 'package:falletter_mobile_v2/core/components/modal/letter_modal.dart';
 import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
@@ -35,6 +36,7 @@ class FalletterMainView extends ConsumerStatefulWidget {
 class _FalletterMainViewState extends ConsumerState<FalletterMainView>
     with WidgetsBindingObserver {
   late ScrollController _scrollController;
+  bool _postsLoading = true;
 
   @override
   void initState() {
@@ -47,11 +49,16 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
       final suspensionResult = await enforceSuspensionCheck(context, ref);
       if (suspensionResult == SuspensionCheckResult.suspended) return;
 
-      final user = await ref.read(userApiService).getUserInfo();
-      final theme = AppThemeParser.fromString(user.theme);
-      ref.read(themeProvider.notifier).changeTheme(theme);
+      try {
+        final user = await ref.read(userApiService).getUserInfo();
+        final theme = AppThemeParser.fromString(user.theme);
+        ref.read(themeProvider.notifier).changeTheme(theme);
 
-      ref.read(postsProvider.notifier).loadPosts();
+        await ref.read(postsProvider.notifier).loadPosts();
+      } catch (_) {
+      } finally {
+        if (mounted) setState(() => _postsLoading = false);
+      }
 
       final isSignupComplete =
       ref.read(signupCompleteProvider);
@@ -153,7 +160,9 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
           const MainHeader(),
           SizedBox(height: 10),
           Expanded(
-            child: RefreshIndicator(
+            child: _postsLoading
+                ? loadingCircularIndicator(ref)
+                : RefreshIndicator(
               backgroundColor: context.cardBg,
               color: themeColors.primaryColor,
               onRefresh: () async {
