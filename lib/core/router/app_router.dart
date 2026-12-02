@@ -112,7 +112,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RoutePaths.main,
-                builder: (_, __) => const FalletterMainView(),
+                pageBuilder: (context, state) =>
+                    const NoTransitionPage(child: FalletterMainView()),
                 routes: [
                   GoRoute(
                     path: 'detail',

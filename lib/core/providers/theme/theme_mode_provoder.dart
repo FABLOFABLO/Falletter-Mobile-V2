@@ -4,10 +4,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _themeModeKey = 'theme_mode';
 
-class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.dark) {
-    loadThemeMode();
+ThemeMode _parseThemeMode(String? value) {
+  switch (value) {
+    case 'light':
+      return ThemeMode.light;
+    case 'system':
+      return ThemeMode.system;
+    default:
+      return ThemeMode.dark;
   }
+}
+
+Future<ThemeMode> loadSavedThemeMode() async {
+  final prefs = await SharedPreferences.getInstance();
+  return _parseThemeMode(prefs.getString(_themeModeKey));
+}
+
+final bootThemeModeProvider = Provider<ThemeMode>((ref) => ThemeMode.dark);
+
+class ThemeModeNotifier extends StateNotifier<ThemeMode> {
+  ThemeModeNotifier(ThemeMode initial) : super(initial);
 
   Future<void> loadThemeMode() async {
     final prefs = await SharedPreferences.getInstance();
@@ -54,5 +70,5 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 
 final themeModeProvider =
 StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
-  return ThemeModeNotifier();
+  return ThemeModeNotifier(ref.read(bootThemeModeProvider));
 });
