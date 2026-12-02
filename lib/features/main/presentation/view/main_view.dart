@@ -49,11 +49,11 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
       final suspensionResult = await enforceSuspensionCheck(context, ref);
       if (suspensionResult == SuspensionCheckResult.suspended) return;
 
-      final user = await ref.read(userApiService).getUserInfo();
-      final theme = AppThemeParser.fromString(user.theme);
-      ref.read(themeProvider.notifier).changeTheme(theme);
-
       try {
+        final user = await ref.read(userApiService).getUserInfo();
+        final theme = AppThemeParser.fromString(user.theme);
+        ref.read(themeProvider.notifier).changeTheme(theme);
+
         await ref.read(postsProvider.notifier).loadPosts();
       } catch (_) {
       } finally {
