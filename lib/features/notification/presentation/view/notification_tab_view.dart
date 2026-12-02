@@ -11,8 +11,8 @@ import 'package:falletter_mobile_v2/features/notification/presentation/widget/wa
 import 'package:falletter_mobile_v2/features/notification/presentation/provider/main_notification_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 class NotificationTabView extends ConsumerStatefulWidget {
   const NotificationTabView({super.key});
@@ -73,17 +73,14 @@ class _NotificationTabViewState extends ConsumerState<NotificationTabView> {
                       if (notification.type != 'COMMENT' && notification.type != 'ADMIN_NOTICE')
                         Padding(
                           padding: const EdgeInsets.only(right: 6),
-                          child: Image.network(
-                            notification.imageUrl!,
-                            width: 20,
-                            height: 20,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Symbols.error,
-                                size: 20,
-                                color: FalletterColor.error,
-                              );
-                            },
+                          child: SvgPicture.asset(
+                            notification.type.contains('BRICK')
+                                ? themeColors.brickSvg
+                                : themeColors.letterSvg,
+                            width: notification.type.contains('BRICK') ? 20 : 16,
+                            height: notification.type.contains('BRICK')
+                                ? 20
+                                : 16,
                           ),
                         ),
                       Expanded(

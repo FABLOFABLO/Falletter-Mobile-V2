@@ -7,6 +7,7 @@ import 'package:falletter_mobile_v2/features/item/presentation/provider/letter_c
 import 'package:falletter_mobile_v2/features/letter/presentation/provider/get_letter_provider.dart';
 import 'package:falletter_mobile_v2/features/letter/presentation/provider/send_letter_provider.dart';
 import 'package:falletter_mobile_v2/features/notice/presentation/provider/notice_provider.dart';
+import 'package:falletter_mobile_v2/features/notification/presentation/provider/main_notification_provider.dart';
 import 'package:falletter_mobile_v2/features/post/presentation/provider/posts_provider.dart';
 import 'package:falletter_mobile_v2/features/timer/presentation/provider/answer_timer_provider.dart';
 import 'package:falletter_mobile_v2/features/timer/presentation/provider/roulette_timer_provider.dart';
@@ -34,4 +35,5 @@ void invalidateAccountScope(WidgetRef ref) {
   ref.invalidate(blockListProvider);
   ref.invalidate(studentProvider);
   ref.invalidate(noticeListProvider);
+  ref.invalidate(mainNotificationProvider);
 }
