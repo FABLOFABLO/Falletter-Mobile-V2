@@ -86,10 +86,10 @@ class _BlockDetailViewState extends ConsumerState<BlockDetailView> {
                     await ref.read(blockListProvider.notifier).unblock(post.blockId);
                     if (!mounted) return;
                     context.pop();
-                    successSnackBar(context, '차단이 해제되었어요.');
+                    successSnackBar(context, '차단이 해제되었어요');
                   } catch (_) {
                     if (!mounted) return;
-                    errorSnackBar(context, '차단 해제에 실패했어요.');
+                    errorSnackBar(context, '차단 해제에 실패했어요');
                   } finally {
                     _isSubmitting = false;
                   }

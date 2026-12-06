@@ -71,7 +71,7 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
       context: context,
       builder: (context) => ReportModal(
         title: '게시글 신고',
-        duplicateMessage: '이미 신고한 게시글입니다.',
+        duplicateMessage: '이미 신고한 게시글입니다',
         onReport: (reason) =>
             ref.read(reportProvider.notifier).addReport(post.id, reason),
       ),
@@ -174,7 +174,7 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
                                                   } catch (_) {
                                                     if (!mounted) return;
                                                     navigator.pop();
-                                                    errorSnackBar(this.context, '삭제에 실패했어요.');
+                                                    errorSnackBar(this.context, '삭제에 실패했어요');
                                                     _isSubmitting = false;
                                                     return;
                                                   }
@@ -281,7 +281,7 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
                                                   } catch (_) {
                                                     if (!mounted) return;
                                                     navigator.pop();
-                                                    errorSnackBar(this.context, '차단에 실패했어요.');
+                                                    errorSnackBar(this.context, '차단에 실패했어요');
                                                     _isSubmitting = false;
                                                     return;
                                                   }
@@ -291,7 +291,7 @@ class _PostDetailViewState extends ConsumerState<PostDetailView> {
                                                   _isSubmitting = false;
                                                   if (!mounted) return;
                                                   this.context.go(RoutePaths.main);
-                                                  successSnackBar(this.context, '차단되었어요.');
+                                                  successSnackBar(this.context, '차단되었어요');
                                                 },
                                               ),
                                             ),
