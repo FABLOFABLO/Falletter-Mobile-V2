@@ -129,7 +129,7 @@ class _FalletterNoticeDetailViewState
 
     if (brickCount < nextCost) {
       if (mounted) {
-        errorSnackBar(context, '브릭이 부족합니다.');
+        errorSnackBar(context, '브릭이 부족합니다');
       }
       return;
     }
@@ -173,7 +173,7 @@ class _FalletterNoticeDetailViewState
         await ref.read(brickCountProvider.notifier).updateBrickCount(-nextCost);
       } else {
         if (mounted) {
-          errorSnackBar(context, '힌트 열기에 실패했습니다. 다시 시도해 주세요.');
+          errorSnackBar(context, '힌트 열기에 실패했습니다 다시 시도해 주세요');
         }
       }
     }

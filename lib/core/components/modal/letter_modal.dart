@@ -77,7 +77,7 @@ class LetterModal extends ConsumerWidget {
       context: context,
       builder: (context) => ReportModal(
         title: '레터 신고',
-        duplicateMessage: '이미 신고한 레터입니다.',
+        duplicateMessage: '이미 신고한 레터입니다',
         onReport: (reason) =>
             ref.read(reportProvider.notifier).addLetterReport(
                   reportLetterId!,

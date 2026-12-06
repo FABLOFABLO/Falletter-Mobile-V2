@@ -80,7 +80,7 @@ class JoinAgreementView extends ConsumerWidget {
                       ref.read(signupCompleteProvider.notifier).state = true;
                       context.go(RoutePaths.main);
                     } else {
-                      errorSnackBar(context, '회원가입에 실패했습니다.\n다시 시도해주세요.');
+                      errorSnackBar(context, '회원가입에 실패했습니다\n다시 시도해주세요');
                     }
                   }
                       : null,

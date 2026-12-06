@@ -154,7 +154,7 @@ class _ReportModalState extends ConsumerState<ReportModal> {
                                 _reportController.text.trim(),
                               );
                               if (!context.mounted) return;
-                              successSnackBar(context, '신고가 접수되었습니다.');
+                              successSnackBar(context, '신고가 접수되었습니다');
                               Navigator.of(context).pop();
                               _reportController.clear();
                             } on DioException catch (e) {
@@ -163,7 +163,7 @@ class _ReportModalState extends ConsumerState<ReportModal> {
                                 context,
                                 e.response?.statusCode == 409
                                     ? widget.duplicateMessage
-                                    : '신고에 실패했습니다.',
+                                    : '신고에 실패했습니다',
                               );
                               Navigator.of(context).pop();
                               _reportController.clear();

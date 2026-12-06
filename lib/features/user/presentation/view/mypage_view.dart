@@ -189,7 +189,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
                           await apiService.withdraw();
                           await _Exit(context);
                         } catch (e) {
-                          errorSnackBar(context, '회원탈퇴에 실패했습니다.');
+                          errorSnackBar(context, '회원탈퇴에 실패했습니다');
                           return;
                         }
                       },

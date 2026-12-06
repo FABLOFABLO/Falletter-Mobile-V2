@@ -195,7 +195,7 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
                             });
                             _enabled();
                           } catch (e) {
-                            errorSnackBar(context, '전송 중 오류가 발생했습니다.');
+                            errorSnackBar(context, '전송 중 오류가 발생했습니다');
                           } finally {
                             setState(() {
                               isSending = false;
