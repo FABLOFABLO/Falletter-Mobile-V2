@@ -5,15 +5,12 @@ import 'package:falletter_mobile_v2/core/components/snack_bar/snack_bar.dart';
 import 'package:falletter_mobile_v2/core/components/state/state_message.dart';
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/providers/account_scope.dart';
 import 'package:falletter_mobile_v2/core/providers/auth_status_provider.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
-import 'package:falletter_mobile_v2/features/answer/presentation/provider/answer_provider.dart';
-import 'package:falletter_mobile_v2/features/answer/presentation/provider/progress_provider.dart';
 import 'package:falletter_mobile_v2/features/splash/presentation/provider/slpashFromLogoutProvider.dart';
-import 'package:falletter_mobile_v2/features/timer/presentation/provider/answer_timer_provider.dart';
-import 'package:falletter_mobile_v2/features/timer/presentation/provider/roulette_timer_provider.dart';
 import 'package:falletter_mobile_v2/features/user/presentation/widget/menu_button.dart';
 import 'package:falletter_mobile_v2/features/item/presentation/provider/brick_count_provider.dart';
 import 'package:falletter_mobile_v2/features/item/presentation/provider/letter_count_provider.dart';
@@ -46,16 +43,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
 
     await tokenStorage.clear();
 
-    ref.invalidate(authStatusProvider);
-    ref.invalidate(userInfoProvider);
-    ref.invalidate(progressProvider);
-    ref.invalidate(questionListProvider);
-    ref.invalidate(allNamesProvider);
-    ref.invalidate(selectQuestionListProvider);
-    ref.invalidate(currentChoicesProvider);
-    ref.invalidate(answerTimerProvider);
-    ref.invalidate(answerCountdownProvider);
-    ref.invalidate(rouletteTimerProvider);
+    invalidateAccountScope(ref);
 
     ref.read(themeProvider.notifier).changeTheme(AppTheme.blue);
     ref.read(splashFromLogoutProvider.notifier).state = true;
@@ -90,25 +78,25 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: SingleChildScrollView(
-            child: myInfo.when(
-              error: (Object error, StackTrace stackTrace) {
-                return stateMessage(StateMessages.loadFailed);
-              },
-              loading: () => loadingCircularIndicator(ref),
-              data: (UserInfoModel data) {
-                return Column(
+          child: myInfo.when(
+            error: (Object error, StackTrace stackTrace) {
+              return stateMessage(StateMessages.loadFailed);
+            },
+            loading: () => loadingCircularIndicator(ref),
+            data: (UserInfoModel data) {
+              return SingleChildScrollView(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     titleHeight,
-                    MyContainer(
-                      name: data.name,
-                      image: data.profileImage,
-                    ),
+                    MyContainer(name: data.name, image: data.profileImage),
                     titleHeight,
                     Row(
                       children: [
-                        ItemContainer(item: themeColors.letterSvg, count: letterCount),
+                        ItemContainer(
+                          item: themeColors.letterSvg,
+                          count: letterCount,
+                        ),
                         betweenWidth,
                         ItemContainer(
                           item: themeColors.brickSvg,
@@ -201,7 +189,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
                           await apiService.withdraw();
                           await _Exit(context);
                         } catch (e) {
-                          errorSnackBar(context, '회원탈퇴에 실패했습니다.');
+                          errorSnackBar(context, '회원탈퇴에 실패했습니다');
                           return;
                         }
                       },
@@ -209,9 +197,9 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
 
                     const SizedBox(height: 76),
                   ],
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),

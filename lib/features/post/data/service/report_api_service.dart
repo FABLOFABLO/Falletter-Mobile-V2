@@ -8,7 +8,16 @@ class ReportApiService {
 
   Future<void> reportPost({required int contentId, required String reason}) async {
     await dio.post(
-      '${ApiEndpoints.report}/$contentId',
+      '${ApiEndpoints.report}/community/$contentId',
+      data: {
+        'reason': reason
+      }
+    );
+  }
+
+  Future<void> reportLetter({required int letterId, required String reason}) async {
+    await dio.post(
+      '${ApiEndpoints.report}/letter/$letterId',
       data: {
         'reason': reason
       }

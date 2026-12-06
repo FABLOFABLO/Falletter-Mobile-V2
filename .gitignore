@@ -50,3 +50,5 @@ app.*.map.json
 # Keystore
 *.jks
 key.properties
+# iOS build output
+ios/build/

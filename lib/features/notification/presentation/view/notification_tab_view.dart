@@ -1,6 +1,9 @@
 import 'package:falletter_mobile_v2/core/components/button/content_card_button.dart';
 import 'package:falletter_mobile_v2/core/constants/color.dart';
+import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
+import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
 import 'package:falletter_mobile_v2/features/notification/presentation/widget/block_card.dart';
@@ -8,8 +11,8 @@ import 'package:falletter_mobile_v2/features/notification/presentation/widget/wa
 import 'package:falletter_mobile_v2/features/notification/presentation/provider/main_notification_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 class NotificationTabView extends ConsumerStatefulWidget {
   const NotificationTabView({super.key});
@@ -36,11 +39,19 @@ class _NotificationTabViewState extends ConsumerState<NotificationTabView> {
   @override
   Widget build(BuildContext context) {
     final notifications = ref.watch(mainNotificationProvider);
+    final themeColors = appThemeColors[ref.watch(themeProvider)]!;
     return Scaffold(
-      body: ListView.builder(
-        padding: EdgeInsets.zero,
-        itemCount: notifications.length,
-        itemBuilder: (context, index) {
+      body: RefreshIndicator(
+        backgroundColor: context.cardBg,
+        color: themeColors.primaryColor,
+        onRefresh: () async {
+          await ref.read(mainNotificationProvider.notifier).loadAll();
+        },
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: notifications.length,
+          itemBuilder: (context, index) {
           final notification = notifications[index];
 
           if (notification.type == 'BLOCK') {
@@ -62,21 +73,25 @@ class _NotificationTabViewState extends ConsumerState<NotificationTabView> {
                       if (notification.type != 'COMMENT' && notification.type != 'ADMIN_NOTICE')
                         Padding(
                           padding: const EdgeInsets.only(right: 6),
-                          child: Image.network(
-                            notification.imageUrl!,
-                            width: 20,
-                            height: 20,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Symbols.error,
-                                size: 20,
-                                color: FalletterColor.error,
-                              );
-                            },
+                          child: SvgPicture.asset(
+                            notification.type.contains('BRICK')
+                                ? themeColors.brickSvg
+                                : themeColors.letterSvg,
+                            width: notification.type.contains('BRICK') ? 20 : 16,
+                            height: notification.type.contains('BRICK')
+                                ? 20
+                                : 16,
                           ),
                         ),
                       Expanded(
-                        child: Text(notification.title, style: titleStyle),
+                        child: Text(
+                          switch (notification.type) {
+                            'COMMENT' => '💬 ${notification.title}',
+                            'ADMIN_NOTICE' => '🛠️ ${notification.title}',
+                            _ => notification.title,
+                          },
+                          style: titleStyle,
+                        ),
                       ),
                     ],
                   ),
@@ -123,7 +138,8 @@ class _NotificationTabViewState extends ConsumerState<NotificationTabView> {
               }
             },
           );
-        },
+          },
+        ),
       ),
     );
   }

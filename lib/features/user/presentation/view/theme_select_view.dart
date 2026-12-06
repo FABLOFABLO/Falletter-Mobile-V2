@@ -50,6 +50,7 @@ class _ThemeSelectViewState extends ConsumerState<ThemeSelectView> {
   Widget build(BuildContext context) {
     final themeColor = ref.watch(themeProvider);
     final bool sameTheme = themeColor == _appTheme;
+    final bool isApplying = ref.watch(themeChangeProvider).isLoading;
     return Scaffold(
       appBar: CustomAppBar(icon: true),
       body: SafeArea(
@@ -76,10 +77,12 @@ class _ThemeSelectViewState extends ConsumerState<ThemeSelectView> {
               const Spacer(),
               CustomElevatedButton(
                 width: MediaQuery.of(context).size.width,
+                isLoading: isApplying,
                 onPressed: sameTheme
                     ? null
                     : () async {
                         await ref.read(themeChangeProvider.notifier).updateTheme(_appTheme);
+                        if (!context.mounted) return;
                         context.pop();
                       },
                 child: Text('적용하기', style: TextStyle(color: sameTheme ? FalletterColor.gray700: context.reverseTextColor)),

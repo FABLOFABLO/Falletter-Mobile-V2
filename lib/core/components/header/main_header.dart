@@ -5,14 +5,15 @@ import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/features/timer/presentation/view/roulette_timer_view.dart';
 import 'package:falletter_mobile_v2/features/roulette/presentation/view/roulette_view.dart';
-import 'package:falletter_mobile_v2/features/notice/presentation/provider/notice_provider.dart';
+import 'package:falletter_mobile_v2/features/notification/presentation/provider/main_notification_provider.dart';
+import 'package:falletter_mobile_v2/features/notification/presentation/provider/notification_seen_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 
-class MainHeader extends ConsumerWidget {
+class MainHeader extends ConsumerStatefulWidget {
   final double width;
   final double height;
   final bool leadingIcon;
@@ -25,70 +26,112 @@ class MainHeader extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainHeader> createState() => _MainHeaderState();
+}
+
+class _MainHeaderState extends ConsumerState<MainHeader> {
+  bool _isOpeningRoulette = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      try {
+        await ref.read(mainNotificationProvider.notifier).loadAll();
+      } catch (_) {}
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedTheme = ref.watch(themeProvider);
     final themeColors = appThemeColors[selectedTheme]!;
-    final noticeState = ref.watch(noticeListProvider);
-    final hasUnreadNotices = noticeState.notices.any((notice) => !notice.isRead);
+    final notifications = ref.watch(mainNotificationProvider);
+    final lastSeen = ref.watch(lastSeenNotificationProvider);
+    final hasUnreadNotices = notifications.any(
+      (notification) =>
+          lastSeen == null || notification.createdAt.isAfter(lastSeen),
+    );
 
     return SafeArea(
       bottom: false,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-        child: Row(
-          children: [
-            if (leadingIcon)
+      child: SizedBox(
+        height: 40,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              if (widget.leadingIcon)
+                GestureDetector(
+                  onTap: () {
+                    context.pop();
+                  },
+                  child: Icon(
+                    Symbols.close,
+                    color: context.textColor,
+                    size: 24,
+                  ),
+                ),
+              Spacer(),
               GestureDetector(
-                onTap: () {
-                  context.pop();
-                },
-                  child: Icon(Symbols.close, color: context.textColor, size: 24)
-              ),
-            Spacer(),
-            GestureDetector(
-              child: SvgPicture.asset(themeColors.rouletteCheckSvg, width: width, height: height,),
+                child: SvgPicture.asset(
+                  themeColors.rouletteCheckSvg,
+                  width: widget.width,
+                  height: widget.height,
+                ),
                 onTap: () async {
-                  await ref.read(rouletteTimerProvider.notifier).loadRouletteTimer();
+                  if (_isOpeningRoulette) return;
+                  _isOpeningRoulette = true;
+                  try {
+                    await ref
+                        .read(rouletteTimerProvider.notifier)
+                        .loadRouletteTimer();
 
-                  final timer = ref.read(rouletteTimerProvider)!;
+                    final timer = ref.read(rouletteTimerProvider)!;
 
-                  if (timer.isActive) {
-                    showGeneralDialog(
+                    if (!context.mounted) return;
+
+                    await showGeneralDialog(
                       context: context,
-                      pageBuilder: (_, __, ___) => RouletteTimerView(),
+                      pageBuilder: (_, __, ___) => timer.isActive
+                          ? RouletteTimerView()
+                          : const RouletteView(),
                     );
-                  } else {
-                    showGeneralDialog(
-                      context: context,
-                      pageBuilder: (_, __, ___) => const RouletteView(),
-                    );
+                  } finally {
+                    _isOpeningRoulette = false;
                   }
-                }
-            ),
-            const SizedBox(width: 10),
-            GestureDetector(
-              child: Stack(
-                alignment: Alignment.topRight,
-                children: [
-                  SvgPicture.asset(themeColors.noticeSvg, width: width, height: height,),
-                  if (hasUnreadNotices)
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: FalletterColor.error,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                ],
+                },
               ),
-              onTap: () {
-                if (GoRouterState.of(context).uri.toString() != '/notification') {
-                  context.push('/notification');
-                }
-              },
-            ),
-          ],
+              const SizedBox(width: 10),
+              GestureDetector(
+                child: Stack(
+                  alignment: Alignment.topRight,
+                  children: [
+                    SvgPicture.asset(
+                      themeColors.noticeSvg,
+                      width: widget.width,
+                      height: widget.height,
+                    ),
+                    if (hasUnreadNotices)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: FalletterColor.error,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
+                onTap: () {
+                  if (GoRouterState.of(context).uri.toString() !=
+                      '/notification') {
+                    context.push('/notification');
+                  }
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

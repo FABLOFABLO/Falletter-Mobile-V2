@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_mode_provoder.dart';
+import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/router/app_router.dart';
 import 'package:falletter_mobile_v2/core/theme/falletter_theme.dart';
 import 'package:falletter_mobile_v2/core/theme/theme_mode.dart';
 import 'package:falletter_mobile_v2/core/fcm/fcm_service.dart';
+import 'package:falletter_mobile_v2/features/splash/presentation/widget/splash_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -40,7 +42,18 @@ Future<void> main() async {
     debugPrint('Firebase 초기화 실패: $e');
   }
 
-  runApp(const ProviderScope(child: MyApp()));
+  final savedTheme = await loadSavedTheme();
+  final savedThemeMode = await loadSavedThemeMode();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        bootThemeProvider.overrideWithValue(savedTheme),
+        bootThemeModeProvider.overrideWithValue(savedThemeMode),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -73,6 +86,9 @@ class _MyAppState extends ConsumerState<MyApp> {
         inputDecorationTheme: inputDecorationTheme,
         textSelectionTheme: textSelectionTheme,
       ),
+      builder: (context, child) {
+        return SplashGate(child: child ?? const SizedBox());
+      },
     );
   }
 }

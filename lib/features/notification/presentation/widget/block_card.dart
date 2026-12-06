@@ -8,14 +8,23 @@ import 'package:falletter_mobile_v2/features/notification/presentation/provider/
 import 'package:flutter/material.dart';
 import 'package:falletter_mobile_v2/features/notification/data/model/main_notification_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-class BlockCard extends ConsumerWidget {
+class BlockCard extends ConsumerStatefulWidget {
   final MainNotificationModel notification;
 
   const BlockCard({super.key, required this.notification});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BlockCard> createState() => _BlockCardState();
+}
+
+class _BlockCardState extends ConsumerState<BlockCard> {
+  bool _isOpeningReason = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final notification = widget.notification;
     final metaTextStyle = FalletterTextStyle.body4.copyWith(
       color: FalletterColor.gray400,
     );
@@ -28,7 +37,11 @@ class BlockCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text('⛔️', style: TextStyle(fontSize: 19)),
+                SvgPicture.asset(
+                  'assets/svg/suspend/block.svg',
+                  width: 20,
+                  height: 20,
+                ),
                 SizedBox(width: 6),
                 Text(notification.title, style: FalletterTextStyle.subTitle2),
               ],
@@ -60,15 +73,17 @@ class BlockCard extends ConsumerWidget {
                 SizedBox(width: 6),
                 GestureDetector(
                   onTap: () async {
+                    if (_isOpeningReason) return;
+                    if (notification.suspendId == null) return;
+                    _isOpeningReason = true;
                     try {
-                      if (notification.suspendId == null) return;
                       await ref
                           .read(suspendReasonProvider.notifier)
                           .loadSuspendReason(notification.suspendId!);
                       final reason = ref.read(suspendReasonProvider);
 
-                      if (reason != null) {
-                        showDialog(
+                      if (reason != null && context.mounted) {
+                        await showDialog(
                           context: context,
                           builder: (_) {
                             return LetterModal(
@@ -81,6 +96,8 @@ class BlockCard extends ConsumerWidget {
                       }
                     } catch (e) {
                       print(e);
+                    } finally {
+                      if (mounted) _isOpeningReason = false;
                     }
                   },
                   child: Text(

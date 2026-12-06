@@ -1,17 +1,19 @@
 import 'package:falletter_mobile_v2/core/components/header/main_header.dart';
 import 'package:falletter_mobile_v2/features/announcement/presentation/view/announcement_view.dart';
+import 'package:falletter_mobile_v2/features/notification/presentation/provider/notification_seen_provider.dart';
 import 'package:falletter_mobile_v2/features/notification/presentation/view/notification_tab_view.dart';
 import 'package:falletter_mobile_v2/features/notification/presentation/widget/custom_tab_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NotificationView extends StatefulWidget {
+class NotificationView extends ConsumerStatefulWidget {
   const NotificationView({super.key});
 
   @override
-  State<NotificationView> createState() => _NotificationViewState();
+  ConsumerState<NotificationView> createState() => _NotificationViewState();
 }
 
-class _NotificationViewState extends State<NotificationView>
+class _NotificationViewState extends ConsumerState<NotificationView>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
@@ -19,6 +21,9 @@ class _NotificationViewState extends State<NotificationView>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    Future.microtask(() {
+      ref.read(lastSeenNotificationProvider.notifier).markAllSeen();
+    });
   }
 
   @override
