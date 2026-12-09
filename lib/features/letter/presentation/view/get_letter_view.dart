@@ -68,27 +68,27 @@ class _GetLetterViewState extends ConsumerState<GetLetterView> {
     return Scaffold(
       appBar: CustomAppBar(icon: true),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: spacing),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacing),
-              child: Text('내가 받은 레터', style: FalletterTextStyle.title2),
-            ),
-            const SizedBox(height: 24),
-            Expanded(
-              child: RefreshIndicator(
-                backgroundColor: context.cardBg,
-                color: themeColors.primaryColor,
-                onRefresh: _load,
-                child: _loading
-                    ? loadingCircularIndicator(ref)
-                    : _error
-                    ? _refreshable(stateMessage(StateMessages.loadFailed))
-                    : reversed.isEmpty
-                    ? _refreshable(stateMessage('받은 레터가 없어요.'))
-                    : ListView.builder(
+        child: RefreshIndicator(
+          backgroundColor: context.cardBg,
+          color: themeColors.primaryColor,
+          onRefresh: _load,
+          child: _loading
+              ? loadingCircularIndicator(ref)
+              : _error
+              ? _refreshable(stateMessage(StateMessages.loadFailed))
+              : reversed.isEmpty
+              ? _refreshable(stateMessage('받은 레터가 없어요.'))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: spacing),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: spacing),
+                      child: Text('내가 받은 레터', style: FalletterTextStyle.title2),
+                    ),
+                    const SizedBox(height: 24),
+                    Expanded(
+                      child: ListView.builder(
                         padding: EdgeInsets.zero,
                         physics: const AlwaysScrollableScrollPhysics(),
                         itemCount: reversed.length,
@@ -141,9 +141,9 @@ class _GetLetterViewState extends ConsumerState<GetLetterView> {
                           );
                         },
                       ),
-              ),
-            ),
-          ],
+                    ),
+                  ],
+                ),
         ),
       ),
     );

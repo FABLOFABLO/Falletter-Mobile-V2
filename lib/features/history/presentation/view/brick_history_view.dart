@@ -64,26 +64,26 @@ class _SelectState extends ConsumerState<BrickHistoryView> {
     final themeColors = appThemeColors[selectedTheme]!;
     return Scaffold(
       appBar: CustomAppBar(icon: true),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: spacing),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: spacing),
-            Text('브릭 사용 내역', style: FalletterTextStyle.title2),
-            const SizedBox(height: 24),
-            Expanded(
-              child: RefreshIndicator(
-                backgroundColor: context.cardBg,
-                color: themeColors.primaryColor,
-                onRefresh: _load,
-                child: _loading
-                    ? loadingCircularIndicator(ref)
-                    : _error
-                    ? _refreshable(stateMessage(StateMessages.loadFailed))
-                    : reversedHistory.isEmpty
-                    ? _refreshable(stateMessage('브릭 사용 내역이 없어요.'))
-                    : ListView.separated(
+      body: RefreshIndicator(
+        backgroundColor: context.cardBg,
+        color: themeColors.primaryColor,
+        onRefresh: _load,
+        child: _loading
+            ? loadingCircularIndicator(ref)
+            : _error
+            ? _refreshable(stateMessage(StateMessages.loadFailed))
+            : reversedHistory.isEmpty
+            ? _refreshable(stateMessage('브릭 사용 내역이 없어요.'))
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: spacing),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: spacing),
+                    Text('브릭 사용 내역', style: FalletterTextStyle.title2),
+                    const SizedBox(height: 24),
+                    Expanded(
+                      child: ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
                         itemCount: reversedHistory.length,
                         itemBuilder: (BuildContext context, int index) {
@@ -99,10 +99,10 @@ class _SelectState extends ConsumerState<BrickHistoryView> {
                           return const SizedBox(height: 16);
                         },
                       ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

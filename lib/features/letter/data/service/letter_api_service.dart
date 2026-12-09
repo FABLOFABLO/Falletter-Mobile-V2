@@ -34,6 +34,8 @@ class LetterApiService {
         return data.map((json) => SendLetterModel.fromJson(json)).toList();
       }
       throw Exception('보낸 편지 목록 조회 실패');
+    } on DioException {
+      rethrow;
     } catch(e) {
       develop.log('error: $e');
       throw Exception('보낸 편지 목록 조회 실패');
@@ -63,6 +65,8 @@ class LetterApiService {
         return data.map((json) => GetLetterModel.fromJson(json)).toList();
       }
       throw Exception('받은 레터 목록 조회 실패');
+    } on DioException {
+      rethrow;
     } catch(e) {
       develop.log('error: $e');
       throw Exception('받은 레터 목록 조회 실패');

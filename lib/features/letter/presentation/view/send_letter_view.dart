@@ -70,27 +70,27 @@ class _SendLetterViewState extends ConsumerState<SendLetterView> {
 
     return Scaffold(
       appBar: CustomAppBar(icon: true),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: spacing),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacing),
-            child: Text('내가 보낸 레터', style: FalletterTextStyle.title2),
-          ),
-          SizedBox(height: 24),
-          Expanded(
-            child: RefreshIndicator(
-              backgroundColor: context.cardBg,
-              color: themeColors.primaryColor,
-              onRefresh: _load,
-              child: _loading
-                  ? loadingCircularIndicator(ref)
-                  : _error
-                  ? _refreshable(stateMessage(StateMessages.loadFailed))
-                  : reversedLetters.isEmpty
-                  ? _refreshable(stateMessage('보낸 레터가 없어요.'))
-                  : ListView.builder(
+      body: RefreshIndicator(
+        backgroundColor: context.cardBg,
+        color: themeColors.primaryColor,
+        onRefresh: _load,
+        child: _loading
+            ? loadingCircularIndicator(ref)
+            : _error
+            ? _refreshable(stateMessage(StateMessages.loadFailed))
+            : reversedLetters.isEmpty
+            ? _refreshable(stateMessage('보낸 레터가 없어요.'))
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: spacing),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: spacing),
+                    child: Text('내가 보낸 레터', style: FalletterTextStyle.title2),
+                  ),
+                  const SizedBox(height: 24),
+                  Expanded(
+                    child: ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemCount: reversedLetters.length,
                       itemBuilder: (BuildContext context, int index) {
@@ -154,9 +154,9 @@ class _SendLetterViewState extends ConsumerState<SendLetterView> {
                         );
                       },
                     ),
-            ),
-          ),
-        ],
+                  ),
+                ],
+              ),
       ),
     );
   }
