@@ -11,6 +11,8 @@ import 'package:falletter_mobile_v2/core/providers/auth_status_provider.dart';
 import 'package:falletter_mobile_v2/core/providers/suspend_guard.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
+import 'package:falletter_mobile_v2/features/letter/presentation/provider/get_letter_provider.dart';
+import 'package:falletter_mobile_v2/features/letter/presentation/utils/letter_check_util.dart';
 import 'package:falletter_mobile_v2/features/user/presentation/provider/student_provider.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/provider/sign_in_provider.dart';
 import 'package:flutter/material.dart';
@@ -202,6 +204,14 @@ class _SigninViewState extends ConsumerState<SigninView> {
                                         ref
                                             .read(themeProvider.notifier)
                                             .changeTheme(theme);
+                                        try {
+                                          await ref
+                                              .read(getLetterProvider.notifier)
+                                              .getLetterList();
+                                          await markAllAsSeen(
+                                            ref.read(getLetterProvider),
+                                          );
+                                        } catch (_) {}
                                         if (!context.mounted) return;
                                         context.go(RoutePaths.main);
                                       } else {
