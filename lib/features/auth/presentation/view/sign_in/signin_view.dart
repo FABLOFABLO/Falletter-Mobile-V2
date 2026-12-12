@@ -207,7 +207,10 @@ class _SigninViewState extends ConsumerState<SigninView> {
                                         try {
                                           await ref
                                               .read(getLetterProvider.notifier)
-                                              .getLetterList();
+                                              .getLetterList()
+                                              .timeout(
+                                                const Duration(seconds: 5),
+                                              );
                                           await markAllAsSeen(
                                             ref.read(getLetterProvider),
                                           );
