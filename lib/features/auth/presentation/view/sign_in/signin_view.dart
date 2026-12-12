@@ -32,6 +32,7 @@ class _SigninViewState extends ConsumerState<SigninView> {
   final TextEditingController _passwordController = TextEditingController();
   bool pwObsText = true;
   String errorMessage = '';
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -160,68 +161,82 @@ class _SigninViewState extends ConsumerState<SigninView> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 20),
                             child: CustomElevatedButton(
-                              isLoading: isLoading,
-                              onPressed: isEnabled
+                              isLoading: isLoading || _submitting,
+                              onPressed: isEnabled && !_submitting
                                   ? () async {
                                       setState(() {
                                         errorMessage = '';
+                                        _submitting = true;
                                       });
-                                      final success = await ref
-                                          .read(signInProvider.notifier)
-                                          .signIn(
-                                            email: _emailController.text.trim(),
-                                            password: _passwordController.text
-                                                .trim(),
-                                          );
-                                      if (success) {
-                                        if (!context.mounted) return;
-                                        final suspensionResult =
-                                            await enforceSuspensionCheck(
-                                              context,
-                                              ref,
-                                              blockOnFailure: true,
+                                      try {
+                                        final success = await ref
+                                            .read(signInProvider.notifier)
+                                            .signIn(
+                                              email: _emailController.text
+                                                  .trim(),
+                                              password: _passwordController.text
+                                                  .trim(),
                                             );
-                                        if (suspensionResult ==
-                                            SuspensionCheckResult.suspended) {
-                                          return;
-                                        }
-                                        if (suspensionResult ==
-                                            SuspensionCheckResult.checkFailed) {
+                                        if (success) {
                                           if (!context.mounted) return;
+                                          final suspensionResult =
+                                              await enforceSuspensionCheck(
+                                                context,
+                                                ref,
+                                                blockOnFailure: true,
+                                              );
+                                          if (suspensionResult ==
+                                              SuspensionCheckResult.suspended) {
+                                            return;
+                                          }
+                                          if (suspensionResult ==
+                                              SuspensionCheckResult
+                                                  .checkFailed) {
+                                            if (!context.mounted) return;
+                                            setState(() {
+                                              errorMessage =
+                                                  '일시적인 오류로 로그인할 수 없어요.\n잠시 후 다시 시도해주세요.';
+                                            });
+                                            return;
+                                          }
+                                          invalidateAccountScope(ref);
+                                          final user = await ref
+                                              .read(userApiService)
+                                              .getUserInfo();
+                                          final theme =
+                                              AppThemeParser.fromString(
+                                                user.theme,
+                                              );
+                                          ref
+                                              .read(themeProvider.notifier)
+                                              .changeTheme(theme);
+                                          try {
+                                            await ref
+                                                .read(
+                                                  getLetterProvider.notifier,
+                                                )
+                                                .getLetterList()
+                                                .timeout(
+                                                  const Duration(seconds: 5),
+                                                );
+                                            await markAllAsSeen(
+                                              ref.read(getLetterProvider),
+                                            );
+                                          } catch (_) {}
+                                          if (!context.mounted) return;
+                                          context.go(RoutePaths.main);
+                                        } else {
                                           setState(() {
                                             errorMessage =
-                                                '일시적인 오류로 로그인할 수 없어요.\n잠시 후 다시 시도해주세요.';
+                                                '이메일 또는 비밀번호가 일치하지 않습니다.';
                                           });
-                                          return;
                                         }
-                                        invalidateAccountScope(ref);
-                                        final user = await ref
-                                            .read(userApiService)
-                                            .getUserInfo();
-                                        final theme = AppThemeParser.fromString(
-                                          user.theme,
-                                        );
-                                        ref
-                                            .read(themeProvider.notifier)
-                                            .changeTheme(theme);
-                                        try {
-                                          await ref
-                                              .read(getLetterProvider.notifier)
-                                              .getLetterList()
-                                              .timeout(
-                                                const Duration(seconds: 5),
-                                              );
-                                          await markAllAsSeen(
-                                            ref.read(getLetterProvider),
-                                          );
-                                        } catch (_) {}
-                                        if (!context.mounted) return;
-                                        context.go(RoutePaths.main);
-                                      } else {
-                                        setState(() {
-                                          errorMessage =
-                                              '이메일 또는 비밀번호가 일치하지 않습니다.';
-                                        });
+                                      } finally {
+                                        if (mounted) {
+                                          setState(() {
+                                            _submitting = false;
+                                          });
+                                        }
                                       }
                                     }
                                   : null,
