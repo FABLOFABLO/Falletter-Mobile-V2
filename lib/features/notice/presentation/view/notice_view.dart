@@ -26,6 +26,8 @@ class _FalletterNoticeViewState extends ConsumerState<FalletterNoticeView> {
   final Set<int> _readNoticeIds = {};
   Timer? _autoRefreshTimer;
   late ScrollController _scrollController;
+  final GlobalKey<RefreshIndicatorState> _refreshKey =
+      GlobalKey<RefreshIndicatorState>();
 
   Future<void> _loadReadNotices() async {
     final prefs = await SharedPreferences.getInstance();
@@ -105,7 +107,7 @@ class _FalletterNoticeViewState extends ConsumerState<FalletterNoticeView> {
       if (current.index == 3) {
         Future.microtask(() {
           resetScroll();
-          ref.read(noticeListProvider.notifier).loadNotices();
+          _refreshKey.currentState?.show();
         });
       }
     });
@@ -123,6 +125,7 @@ class _FalletterNoticeViewState extends ConsumerState<FalletterNoticeView> {
             SizedBox(height: 10),
             Expanded(
               child: RefreshIndicator(
+                key: _refreshKey,
                 onRefresh: _refreshNotices,
                 backgroundColor: context.cardBg,
                 color: themeColors.primaryColor,

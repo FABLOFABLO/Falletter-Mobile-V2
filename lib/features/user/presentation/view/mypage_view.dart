@@ -56,6 +56,8 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
   }
 
   late ScrollController _scrollController;
+  final GlobalKey<RefreshIndicatorState> _refreshKey =
+      GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
@@ -84,6 +86,16 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
     }
   }
 
+  Future<void> _refreshMypage() async {
+    try {
+      await Future.wait([
+        ref.read(userInfoProvider.notifier).getUserInfo(),
+        ref.read(letterProvider.notifier).loadLetterCount(),
+        ref.read(brickCountProvider.notifier).loadBrickCount(),
+      ]);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedTheme = ref.watch(themeProvider);
@@ -98,9 +110,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
       if (current.index == 4) {
         Future.microtask(() {
           resetScroll();
-          ref.read(userInfoProvider.notifier).getUserInfo();
-          ref.read(letterProvider.notifier).loadLetterCount();
-          ref.read(brickCountProvider.notifier).loadBrickCount();
+          _refreshKey.currentState?.show();
         });
       }
     });
@@ -115,8 +125,13 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
             },
             loading: () => loadingCircularIndicator(ref),
             data: (UserInfoModel data) {
-              return SingleChildScrollView(
+              return RefreshIndicator(
+                key: _refreshKey,
+                color: themeColors.primaryColor,
+                onRefresh: _refreshMypage,
+                child: SingleChildScrollView(
                 controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -229,6 +244,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
 
                     const SizedBox(height: 76),
                   ],
+                ),
                 ),
               );
             },
