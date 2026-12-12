@@ -36,8 +36,6 @@ class FalletterMainView extends ConsumerStatefulWidget {
 class _FalletterMainViewState extends ConsumerState<FalletterMainView>
     with WidgetsBindingObserver {
   late ScrollController _scrollController;
-  final GlobalKey<RefreshIndicatorState> _refreshKey =
-      GlobalKey<RefreshIndicatorState>();
   bool _postsLoading = true;
 
   @override
@@ -152,10 +150,7 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
 
     ref.listen(tabReselectProvider, (previous, current) {
       if (current.index == 0) {
-        Future.microtask(() {
-          resetScroll();
-          _refreshKey.currentState?.show();
-        });
+        Future.microtask(() => resetScroll());
       }
     });
 
@@ -168,7 +163,6 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
             child: _postsLoading
                 ? loadingCircularIndicator(ref)
                 : RefreshIndicator(
-              key: _refreshKey,
               backgroundColor: context.cardBg,
               color: themeColors.primaryColor,
               onRefresh: () async {
