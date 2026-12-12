@@ -61,6 +61,9 @@ class CustomBottomNavigationBar extends ConsumerWidget {
                 showBadge: false,
                 onTap: () {
                   ref.read(bottomNavIndexProvider.notifier).state = index;
+                  final signal = ref.read(tabReselectProvider);
+                  ref.read(tabReselectProvider.notifier).state =
+                      TabReselectSignal(index, signal.tick + 1);
                   onTap(index);
                 },
               );

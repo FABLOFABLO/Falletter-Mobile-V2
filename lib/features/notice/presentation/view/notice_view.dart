@@ -101,8 +101,8 @@ class _FalletterNoticeViewState extends ConsumerState<FalletterNoticeView> {
     final selectedTheme = ref.watch(themeProvider);
     final themeColors = appThemeColors[selectedTheme]!;
 
-    ref.listen(bottomNavIndexProvider, (previous, current) {
-      if (current == 3) {
+    ref.listen(tabReselectProvider, (previous, current) {
+      if (current.index == 3) {
         Future.microtask(() => resetScroll());
       }
     });
