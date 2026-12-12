@@ -150,7 +150,10 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
 
     ref.listen(tabReselectProvider, (previous, current) {
       if (current.index == 0) {
-        Future.microtask(() => resetScroll());
+        Future.microtask(() {
+          resetScroll();
+          ref.read(postsProvider.notifier).loadPosts();
+        });
       }
     });
 

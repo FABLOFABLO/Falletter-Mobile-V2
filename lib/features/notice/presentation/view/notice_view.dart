@@ -103,7 +103,10 @@ class _FalletterNoticeViewState extends ConsumerState<FalletterNoticeView> {
 
     ref.listen(tabReselectProvider, (previous, current) {
       if (current.index == 3) {
-        Future.microtask(() => resetScroll());
+        Future.microtask(() {
+          resetScroll();
+          ref.read(noticeListProvider.notifier).loadNotices();
+        });
       }
     });
 

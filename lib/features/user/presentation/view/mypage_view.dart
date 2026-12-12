@@ -96,7 +96,12 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
 
     ref.listen(tabReselectProvider, (previous, current) {
       if (current.index == 4) {
-        Future.microtask(() => resetScroll());
+        Future.microtask(() {
+          resetScroll();
+          ref.read(userInfoProvider.notifier).getUserInfo();
+          ref.read(letterProvider.notifier).loadLetterCount();
+          ref.read(brickCountProvider.notifier).loadBrickCount();
+        });
       }
     });
 

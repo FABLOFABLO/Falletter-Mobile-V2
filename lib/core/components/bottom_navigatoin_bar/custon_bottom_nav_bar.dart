@@ -60,10 +60,13 @@ class CustomBottomNavigationBar extends ConsumerWidget {
                 gradient: themeColors.bottomNavIcon,
                 showBadge: false,
                 onTap: () {
+                  final isReselect = currentIndex == index;
                   ref.read(bottomNavIndexProvider.notifier).state = index;
-                  final signal = ref.read(tabReselectProvider);
-                  ref.read(tabReselectProvider.notifier).state =
-                      TabReselectSignal(index, signal.tick + 1);
+                  if (isReselect) {
+                    final signal = ref.read(tabReselectProvider);
+                    ref.read(tabReselectProvider.notifier).state =
+                        TabReselectSignal(index, signal.tick + 1);
+                  }
                   onTap(index);
                 },
               );
