@@ -51,7 +51,7 @@ class CustomElevatedButton extends ConsumerWidget {
           surfaceTintColor: Colors.transparent,
           overlayColor: Colors.transparent,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: DefaultTextStyle(
