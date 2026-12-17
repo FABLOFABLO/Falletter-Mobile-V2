@@ -15,7 +15,7 @@ class CustomFloatingButton extends ConsumerWidget {
     final themeColors = appThemeColors[selectedTheme]!;
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final fabSize = (screenWidth * 0.15).clamp(0.0, 64.0);
+    final fabSize = (screenWidth * 0.15).clamp(0.0, 80.0);
 
     return GestureDetector(
       onTap: onTap,
