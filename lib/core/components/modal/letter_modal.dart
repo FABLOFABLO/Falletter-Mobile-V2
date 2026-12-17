@@ -14,6 +14,8 @@ class LetterModal extends ConsumerWidget {
   final String content;
   final String bottom;
   final int? reportLetterId;
+  final bool isCensored;
+  final bool censorHidesContent;
 
   const LetterModal({
     super.key,
@@ -21,6 +23,8 @@ class LetterModal extends ConsumerWidget {
     required this.content,
     required this.bottom,
     this.reportLetterId,
+    this.isCensored = false,
+    this.censorHidesContent = false,
   });
 
   void _showReportMenu(BuildContext context, WidgetRef ref) {
@@ -150,12 +154,28 @@ class LetterModal extends ConsumerWidget {
                     height,
                     Center(
                       child: Text(
-                        content,
+                        isCensored && censorHidesContent
+                            ? '검열된 레터입니다.'
+                            : content,
                         style: FalletterTextStyle.body3.copyWith(
-                          color: context.textColor,
+                          color: isCensored && censorHidesContent
+                              ? FalletterColor.gray500
+                              : context.textColor,
                         ),
                       ),
                     ),
+                    if (isCensored && !censorHidesContent) ...[
+                      height,
+                      Center(
+                        child: Text(
+                          '부적절한 표현을 사용하여 레터가 검열되었습니다.',
+                          textAlign: TextAlign.center,
+                          style: FalletterTextStyle.body4.copyWith(
+                            color: FalletterColor.error,
+                          ),
+                        ),
+                      ),
+                    ],
                     height,
                     divider,
                     height,
