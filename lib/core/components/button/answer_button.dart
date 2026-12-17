@@ -38,6 +38,8 @@ class AnswerButton extends ConsumerWidget {
           ]);
     final hasBorder = showBorder;
     final textColor = context.textColor;
+    final fontSize = (FalletterTextStyle.title3.fontSize! * height / 80)
+        .clamp(13.0, 20.0);
 
     return Container(
       height: height,
@@ -50,9 +52,15 @@ class AnswerButton extends ConsumerWidget {
         onPressed: () {},
         gradient: gradient,
         textColor: textColor,
-        child: Text(
-          label,
-          style: FalletterTextStyle.title3.copyWith(color: textColor),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: FalletterTextStyle.title3.copyWith(
+              fontSize: fontSize,
+              color: textColor,
+            ),
+          ),
         ),
       ),
     );
