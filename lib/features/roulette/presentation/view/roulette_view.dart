@@ -32,25 +32,29 @@ class RouletteView extends ConsumerWidget {
             ),
           ),
           SafeArea(
-            child: Center(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.15),
-                    child: Text('누군지 알 수 있는', style: FalletterTextStyle.title3),
-                  ),
-                  GradientText(
-                      text: '출석체크 랜덤 블록',
-                      gradient: themeColors.text,
-                      style: FalletterTextStyle.title1
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 30),
-                    child: Roulette(),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: GestureDetector(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final gap = (constraints.maxHeight * 0.02).clamp(8.0, 30.0);
+
+                return Column(
+                  children: [
+                    SizedBox(height: constraints.maxHeight * 0.08),
+                    Text('누군지 알 수 있는', style: FalletterTextStyle.title3),
+                    GradientText(
+                        text: '출석체크 랜덤 블록',
+                        gradient: themeColors.text,
+                        style: FalletterTextStyle.title1
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: gap),
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: Roulette(),
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
                       onTap: rouletteState.isSpinning ? null
                       : () {
                         context.pop();
@@ -59,9 +63,10 @@ class RouletteView extends ConsumerWidget {
                           style: FalletterTextStyle.subTitle2
                       ),
                     ),
-                  ),
-                ],
-              ),
+                    SizedBox(height: gap * 2),
+                  ],
+                );
+              },
             )
           ),
         ]
