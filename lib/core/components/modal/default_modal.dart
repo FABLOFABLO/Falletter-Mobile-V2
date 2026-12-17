@@ -74,7 +74,7 @@ class _DefaultModalState extends State<DefaultModal> {
                   child: AbsorbPointer(
                     absorbing: _isProcessing,
                     child: CustomElevatedButton(
-                      onPressed: widget.onLeftPressed,
+                      onPressed: _isProcessing ? null : widget.onLeftPressed,
                       gradient: LinearGradient(
                         colors: isDark ? [FalletterColor.gray600, FalletterColor.gray600] : [FalletterColor.gray200, FalletterColor.gray200],
                       ),
