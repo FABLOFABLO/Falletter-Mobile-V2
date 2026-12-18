@@ -5,6 +5,7 @@ class SendLetterModel {
   final int senderId;
   final bool isDelivered;
   final bool isPassed;
+  final bool isCensored;
   final DateTime createdAt;
 
   SendLetterModel({
@@ -14,6 +15,7 @@ class SendLetterModel {
     required this.senderId,
     required this.isDelivered,
     required this.isPassed,
+    required this.isCensored,
     required this.createdAt,
   });
 
@@ -25,6 +27,7 @@ class SendLetterModel {
       senderId: json['senderId'],
       isDelivered: json['isDelivered'],
       isPassed: json['isPassed'],
+      isCensored: json['isCensored'] ?? false,
       createdAt: DateTime.parse(json['createdAt'] + 'Z').toLocal(),
     );
   }
@@ -36,6 +39,7 @@ class SendLetterModel {
       'receptionId': receptionId,
       'isDelivered': isDelivered,
       'isPassed': isPassed,
+      'isCensored': isCensored,
       'createdAt': createdAt,
     };
   }

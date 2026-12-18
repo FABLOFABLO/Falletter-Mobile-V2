@@ -106,6 +106,8 @@ class _GetLetterViewState extends ConsumerState<GetLetterView> {
                                     content: letter.content,
                                     bottom: '누군가 보냄',
                                     reportLetterId: letter.id,
+                                    isCensored: letter.isCensored,
+                                    censorHidesContent: true,
                                   );
                                 },
                               );
@@ -129,12 +131,31 @@ class _GetLetterViewState extends ConsumerState<GetLetterView> {
                                       ),
                                     ],
                                   ),
-                                  Text(
-                                    letter.content,
-                                    style: FalletterTextStyle.body4.copyWith(
-                                      color: FalletterColor.gray500,
-                                    ),
-                                  ),
+                                  letter.isCensored
+                                      ? Row(
+                                          children: [
+                                            Icon(
+                                              Icons.visibility_off_outlined,
+                                              size: 16,
+                                              color: FalletterColor.error,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '검열된 레터',
+                                              style: FalletterTextStyle.body4
+                                                  .copyWith(
+                                                    color: FalletterColor.error,
+                                                  ),
+                                            ),
+                                          ],
+                                        )
+                                      : Text(
+                                          letter.content,
+                                          style: FalletterTextStyle.body4
+                                              .copyWith(
+                                                color: FalletterColor.gray500,
+                                              ),
+                                        ),
                                 ],
                               ),
                             ),

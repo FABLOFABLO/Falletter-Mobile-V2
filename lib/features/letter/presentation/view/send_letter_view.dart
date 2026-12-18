@@ -115,6 +115,7 @@ class _SendLetterViewState extends ConsumerState<SendLetterView> {
                                   bottom: sendLetterFormatDateTime(
                                     letter.createdAt,
                                   ),
+                                  isCensored: letter.isCensored,
                                 );
                               },
                             );
@@ -148,6 +149,15 @@ class _SendLetterViewState extends ConsumerState<SendLetterView> {
                                     ),
                                   ],
                                 ),
+                                if (letter.isCensored) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '부적절한 표현을 사용하여 레터가 검열되었습니다.',
+                                    style: FalletterTextStyle.body4.copyWith(
+                                      color: FalletterColor.error,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
