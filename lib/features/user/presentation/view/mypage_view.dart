@@ -296,7 +296,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
     required String title,
     required String description,
     required String rightButtonText,
-    required VoidCallback onConfirm,
+    required Future<void> Function() onConfirm,
   }) {
     return MenuButton(
       redText: redText,
