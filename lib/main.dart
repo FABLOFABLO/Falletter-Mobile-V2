@@ -47,6 +47,8 @@ Future<void> main() async {
     );
   } on FirebaseException catch (e) {
     if (e.code != 'duplicate-app') rethrow;
+  } catch (e) {
+    debugPrint('Firebase 초기화 실패: $e');
   }
 
   await _setupAndroidNotificationChannel();
