@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:falletter_mobile_v2/core/network/dio.dart';
 import 'package:falletter_mobile_v2/features/block/data/model/blocked_post_model.dart';
 import 'package:falletter_mobile_v2/features/block/data/service/block_api_service.dart';
@@ -23,6 +24,12 @@ class BlockListNotifier
     state = const AsyncValue.loading();
     try {
       state = AsyncValue.data(await apiService.getBlockedPosts());
+    } on DioException catch (e, st) {
+      if (e.response?.statusCode == 404) {
+        state = const AsyncValue.data([]);
+      } else {
+        state = AsyncValue.error(e, st);
+      }
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }

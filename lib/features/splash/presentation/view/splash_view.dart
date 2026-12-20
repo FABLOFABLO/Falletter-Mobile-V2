@@ -81,7 +81,7 @@ class _SplashViewState extends ConsumerState<SplashView> {
               child: Center(
                 child: SvgPicture.asset(
                   themeColors.onBoardingSvg,
-                  width: MediaQuery.of(context).size.width * 0.6,
+                  width: (MediaQuery.of(context).size.width * 0.6).clamp(0.0, 240.0),
                 ),
               ),
             ),
@@ -148,7 +148,7 @@ class _SplashViewState extends ConsumerState<SplashView> {
               child: Center(
                 child: SvgPicture.asset(
                   themeColors.onBoardingSvg,
-                  width: MediaQuery.of(context).size.width * 0.6,
+                  width: (MediaQuery.of(context).size.width * 0.6).clamp(0.0, 240.0),
                 ),
               ),
             ),

@@ -8,6 +8,7 @@ import 'package:falletter_mobile_v2/core/fcm/fcm_service.dart';
 import 'package:falletter_mobile_v2/features/splash/presentation/widget/splash_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,12 +36,22 @@ Future<void> _setupAndroidNotificationChannel() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    await _setupAndroidNotificationChannel();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } on FirebaseException catch (e) {
+    if (e.code != 'duplicate-app') rethrow;
   } catch (e) {
     debugPrint('Firebase 초기화 실패: $e');
   }
+
+  await _setupAndroidNotificationChannel();
 
   final savedTheme = await loadSavedTheme();
   final savedThemeMode = await loadSavedThemeMode();
@@ -87,7 +98,12 @@ class _MyAppState extends ConsumerState<MyApp> {
         textSelectionTheme: textSelectionTheme,
       ),
       builder: (context, child) {
-        return SplashGate(child: child ?? const SizedBox());
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.noScaling,
+          ),
+          child: SplashGate(child: child ?? const SizedBox()),
+        );
       },
     );
   }

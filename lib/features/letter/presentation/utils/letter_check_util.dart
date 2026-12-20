@@ -21,3 +21,14 @@ Future<void> markAsSeen(int id) async {
     await prefs.setStringList('readLetters', seen);
   }
 }
+
+Future<void> markAllAsSeen(List<GetLetterModel> letters) async {
+  final prefs = await SharedPreferences.getInstance();
+  final seen = prefs.getStringList('readLetters')?.toSet() ?? <String>{};
+
+  for (final letter in letters.where((l) => l.isDelivered)) {
+    seen.add(letter.id.toString());
+  }
+
+  await prefs.setStringList('readLetters', seen.toList());
+}

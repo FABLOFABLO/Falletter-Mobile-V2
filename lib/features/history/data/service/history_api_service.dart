@@ -31,6 +31,8 @@ class HistoryApiService {
         return data.map((json) => BrickUseCheckModel.fromJson(json)).toList();
       }
       throw Exception('브릭 사용 기록 조회 실패');
+    } on DioException {
+      rethrow;
     } catch(e) {
       develop.log('error: $e');
       throw Exception('브릭 사용 기록 조회 실패');

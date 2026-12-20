@@ -4,6 +4,7 @@ import 'package:falletter_mobile_v2/core/components/state/state_message.dart';
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/components/question/question_card_layout.dart';
 import 'package:falletter_mobile_v2/features/answer/presentation/provider/answer_provider.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
@@ -114,123 +115,69 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
     final currentIndex = progress.value?.currentIndex ?? 0;
     final total = progress.value?.questionIds.length ?? 0;
 
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Container(
-                        height: 15,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+          child: Row(
+            children: [
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: context.cardBg,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: total == 0
+                          ? 0.0
+                          : ((currentIndex + 1) / total).clamp(0.0, 1.0),
+                      child: Container(
+                        height: 12,
                         decoration: BoxDecoration(
-                          color: context.cardBg,
+                          gradient: themeColors.progressIndicator,
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
-                      FractionallySizedBox(
-                        widthFactor: total == 0
-                            ? 0.0
-                            : ((currentIndex + 1) / total).clamp(0.0, 1.0),
-                        child: Container(
-                          height: 15,
-                          decoration: BoxDecoration(
-                            gradient: themeColors.progressIndicator,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 8),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${currentIndex + 1}',
-                        style: buttonTextStyle.copyWith(color: context.textColor),
-                      ),
-                      TextSpan(
-                        text: '/$total',
-                        style: buttonTextStyle.copyWith(
-                          color: FalletterColor.gray500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.05),
-            child: Center(
-              child: Container(
-                width: 160,
-                height: 160,
-                decoration: BoxDecoration(
-                  color: context.cardBg,
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Center(
-                  child: Text(
-                    question.emoji,
-                    style: TextStyle(fontSize: 100),
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 30),
-            child: Container(
-              width: 250,
-              child: Center(
-                child: Text(
-                  question.question,
-                  style: FalletterTextStyle.title2,
-                  textAlign: TextAlign.center,
+              SizedBox(width: 8),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${currentIndex + 1}',
+                      style: buttonTextStyle.copyWith(color: context.textColor),
+                    ),
+                    TextSpan(
+                      text: '/$total',
+                      style: buttonTextStyle.copyWith(
+                        color: FalletterColor.gray500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ...List.generate(2, (i) {
-                  final index = i * 2;
-
-                  return Row(
-                    children: [
-                      Expanded(
-                        child: AnswerCardButton(
-                          name: choices[index].name,
-                          isSelected: selectedIndex == index,
-                          onTap: () => _onTap(ref, index),
-                        ),
-                      ),
-                      Expanded(
-                        child: AnswerCardButton(
-                          name: choices[index + 1].name,
-                          isSelected: selectedIndex == index + 1,
-                          onTap: () => _onTap(ref, index + 1),
-                        ),
-                      ),
-                    ],
-                  );
-                }),
-              ],
+        ),
+        Expanded(
+          child: QuestionCardLayout(
+            emoji: question.emoji,
+            question: question.question,
+            circleColor: context.cardBg,
+            cardBuilder: (index, cardHeight) => AnswerCardButton(
+              name: choices[index].name,
+              height: cardHeight,
+              isSelected: selectedIndex == index,
+              onTap: () => _onTap(ref, index),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20),
-            child: GestureDetector(
+            footer: GestureDetector(
               onTap: () async {
                 await ref.read(progressProvider.notifier).skipProgress();
                 await goNext();
@@ -244,8 +191,8 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class AnswerCardButton extends ConsumerWidget {
   final String name;
   final double? width;
+  final double? height;
   final bool isSelected;
   final VoidCallback? onTap;
 
@@ -15,6 +16,7 @@ class AnswerCardButton extends ConsumerWidget {
     super.key,
     required this.name,
     this.width,
+    this.height,
     required this.isSelected,
     required this.onTap
   });
@@ -24,26 +26,30 @@ class AnswerCardButton extends ConsumerWidget {
     final selectedTheme = ref.watch(themeProvider);
     final themeColors = appThemeColors[selectedTheme]!;
     final cardColor = Theme.of(context).cardColor;
+    final effectiveHeight = height ?? 80;
+    final fontSize = (FalletterTextStyle.title3.fontSize! * effectiveHeight / 80)
+        .clamp(13.0, 20.0);
 
     return GestureDetector(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Container(
-            width: width ?? double.infinity,
-            height: 80,
-            decoration: BoxDecoration(
-              color: cardColor,
-              gradient: (isSelected) ? themeColors.primaryGradient : null,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Center(
+      child: Container(
+          width: width ?? double.infinity,
+          height: effectiveHeight,
+          decoration: BoxDecoration(
+            color: cardColor,
+            gradient: (isSelected) ? themeColors.primaryGradient : null,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
                   name, style: FalletterTextStyle.title3.copyWith(
+                  fontSize: fontSize,
                   color: (isSelected) ? context.reverseTextColor : context.textColor)
               ),
-            )
-        ),
+            ),
+          )
       ),
     );
   }

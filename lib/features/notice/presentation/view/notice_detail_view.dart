@@ -8,6 +8,7 @@ import 'package:falletter_mobile_v2/core/components/button/answer_button.dart';
 import 'package:falletter_mobile_v2/core/components/button/elevated_button.dart';
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
+import 'package:falletter_mobile_v2/core/components/question/question_card_layout.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/features/history/data/model/brick_use_check_model.dart';
@@ -245,25 +246,11 @@ class _FalletterNoticeDetailViewState
   }
 
   Widget _buildInitialDetailBody(NoticeDetail detail) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        children: [
-          const SizedBox(height: 60),
-          _buildEmojiIcon(detail.emoji),
-          const SizedBox(height: 24),
-          Container(
-            width: 250,
-            child: Text(
-              detail.question,
-              textAlign: TextAlign.center,
-              style: FalletterTextStyle.title2,
-            ),
-          ),
-          const SizedBox(height: 40),
-          _buildBlurredCards(),
-        ],
-      ),
+    return QuestionCardLayout(
+      emoji: detail.emoji,
+      question: detail.question,
+      circleColor: context.middleColor,
+      cardBuilder: _buildBlurredCard,
     );
   }
 
@@ -335,70 +322,39 @@ class _FalletterNoticeDetailViewState
     }
   }
 
-  Widget _buildEmojiIcon(String emoji) {
-    return Container(
-      width: 160,
-      height: 160,
-      decoration: BoxDecoration(
-        color: context.middleColor,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        emoji.isNotEmpty ? emoji : '🎧',
-        style: const TextStyle(fontSize: 100),
-      ),
-    );
-  }
-
-  Widget _buildBlurredCards() {
-    final selectedTheme = ref.watch(themeProvider);
-    final themeColors = appThemeColors[selectedTheme]!;
+  Widget _buildBlurredCard(int index, double cardHeight) {
+    final themeColors = appThemeColors[ref.watch(themeProvider)]!;
     final myInfo = ref.watch(userInfoProvider);
-    return SizedBox(
-      width: double.infinity,
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          mainAxisExtent: 80
-        ),
-        itemCount: _names.length,
-        itemBuilder: (context, index) {
-          final isHighlighted = index == _highlightedIndex;
+    final isHighlighted = index == _highlightedIndex;
 
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: AnswerButton(
-                    label: isHighlighted ? myInfo.value?.name ?? '' : _names[index],
-                    isSelected: false,
-                    onPressed: () {},
-                    showBorder: isHighlighted,
-                    borderGradient: isHighlighted
-                        ? themeColors.text
-                        : null,
+    return SizedBox(
+      height: cardHeight,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: AnswerButton(
+                label: isHighlighted ? myInfo.value?.name ?? '' : _names[index],
+                isSelected: false,
+                height: cardHeight,
+                onPressed: () {},
+                showBorder: isHighlighted,
+                borderGradient: isHighlighted ? themeColors.text : null,
+              ),
+            ),
+            if (!isHighlighted)
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    child: Container(color: Colors.transparent),
                   ),
                 ),
-                if (!isHighlighted)
-                  Positioned.fill(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                        child: Container(color: Colors.transparent),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
+              ),
+          ],
+        ),
       ),
     );
   }
