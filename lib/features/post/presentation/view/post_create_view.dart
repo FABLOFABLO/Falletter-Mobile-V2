@@ -20,7 +20,8 @@ class PostCreateView extends ConsumerStatefulWidget {
 class _PostCreateViewState extends ConsumerState<PostCreateView> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  final int maxLength = 200;
+  final int maxContentLength = 256;
+  final int maxTitleLength = 24;
   bool _isSubmitting = false;
 
   @override
@@ -63,11 +64,35 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('제목을 입력해주세요', style: FalletterTextStyle.subTitle1),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('제목을 입력해주세요', style: FalletterTextStyle.subTitle1),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${_titleController.text.length}',
+                                  style: FalletterTextStyle.body2.copyWith(
+                                    color: context.textColor,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '/$maxTitleLength',
+                                  style: FalletterTextStyle.body2.copyWith(
+                                    color: FalletterColor.gray500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                       SizedBox(height: 10),
                       CustomTextFormField(
+                        maxLength: maxTitleLength,
                         controller: _titleController,
-                        decoration: InputDecoration(hintText: '제목을 입력하세요'),
+                        decoration: InputDecoration(hintText: '제목을 입력하세요', counterText: ''),
                       ),
                       SizedBox(height: 32),
                       Row(
@@ -87,7 +112,7 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: '/$maxLength',
+                                  text: '/$maxContentLength',
                                   style: FalletterTextStyle.body2.copyWith(
                                     color: FalletterColor.gray500,
                                   ),
@@ -100,7 +125,7 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                       SizedBox(height: 10),
                       CustomTextFormField(
                         controller: _contentController,
-                        maxLength: maxLength,
+                        maxLength: maxContentLength,
                         maxLines: 9,
                         decoration: InputDecoration(
                           counterText: '',
