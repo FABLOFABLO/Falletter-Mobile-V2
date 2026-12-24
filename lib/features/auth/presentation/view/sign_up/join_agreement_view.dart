@@ -16,11 +16,18 @@ import 'package:go_router/go_router.dart';
 
 enum Agree { all, use, privacy, community, push }
 
-class JoinAgreementView extends ConsumerWidget {
+class JoinAgreementView extends ConsumerStatefulWidget {
   const JoinAgreementView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<JoinAgreementView> createState() => _JoinAgreementViewState();
+}
+
+class _JoinAgreementViewState extends ConsumerState<JoinAgreementView> {
+  bool _submitting = false;
+
+  @override
+  Widget build(BuildContext context) {
     final name = ref.watch(signUpProvider);
     final agreeCheck = ref.watch(agreeProvider);
     final toggleBox = ref.read(agreeProvider.notifier);
@@ -53,8 +60,11 @@ class JoinAgreementView extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 20),
                 child: CustomElevatedButton(
                   width: double.infinity,
-                  onPressed: toggleBox.isCheckedToggle
+                  isLoading: _submitting,
+                  onPressed: toggleBox.isCheckedToggle && !_submitting
                       ? () async {
+                    setState(() => _submitting = true);
+
                     final state = ref.read(signUpProvider);
                     final agreeState = ref.read(agreeProvider);
                     final request = SignupModel(
@@ -70,17 +80,31 @@ class JoinAgreementView extends ConsumerWidget {
                         communityTerms: agreeState[Agree.community] ?? false,
                         pushNotification: agreeState[Agree.push] ?? false
                     );
-                    final success = await ref.read(signUpProvider.notifier).signup(request);
-                    if (success) {
-                      await ref.read(signInProvider.notifier).signIn(
-                          email: state.email!.trim(),
-                          password: state.password!
-                      );
-                      await ref.read(userInfoProvider.notifier).getUserInfo();
-                      ref.read(signupCompleteProvider.notifier).state = true;
-                      context.go(RoutePaths.main);
-                    } else {
-                      errorSnackBar(context, '회원가입에 실패했습니다\n다시 시도해주세요');
+
+                    try {
+                      final success = await ref
+                          .read(signUpProvider.notifier)
+                          .signup(request);
+                      if (success) {
+                        await ref.read(signInProvider.notifier).signIn(
+                            email: state.email!.trim(),
+                            password: state.password!
+                        );
+                        await ref.read(userInfoProvider.notifier).getUserInfo();
+                        ref.read(signupCompleteProvider.notifier).state = true;
+                        if (mounted) context.go(RoutePaths.main);
+                      } else {
+                        if (mounted) {
+                          errorSnackBar(
+                              context, '회원가입에 실패했습니다\n다시 시도해주세요');
+                        }
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        errorSnackBar(context, '회원가입에 실패했습니다\n다시 시도해주세요');
+                      }
+                    } finally {
+                      if (mounted) setState(() => _submitting = false);
                     }
                   }
                       : null,
