@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:falletter_mobile_v2/core/components/gradient/gradient_text.dart';
 import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
@@ -60,10 +58,7 @@ class _RouletteRewardViewState extends ConsumerState<RouletteRewardView> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(color: context.bgColor.withAlpha(204)),
-            ),
+            child: Container(color: Colors.black54),
           ),
           SafeArea(
             child: Stack(

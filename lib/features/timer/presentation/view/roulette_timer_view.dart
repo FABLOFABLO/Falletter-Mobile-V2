@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:falletter_mobile_v2/core/components/gradient/gradient_text.dart';
 import 'package:falletter_mobile_v2/core/components/progress/circle_progress.dart';
@@ -52,11 +51,8 @@ class _RouletteTimerViewState extends ConsumerState<RouletteTimerView> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(
-                color: context.bgColor.withAlpha(204),
-              ),
+            child: Container(
+              color: Colors.black54,
             ),
           ),
           SafeArea(
