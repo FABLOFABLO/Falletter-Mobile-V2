@@ -24,58 +24,72 @@ class QuestionView extends ConsumerStatefulWidget {
 }
 
 class _QuestionViewState extends ConsumerState<QuestionView> {
+  bool _skipping = false;
+
   void _onTap(WidgetRef ref, int index) async {
+    if (_skipping) return;
+    final selectedNotifier = ref.read(selectedIndexProvider.notifier);
+    final answerNotifier = ref.read(answerProvider.notifier);
+    final progressNotifier = ref.read(progressProvider.notifier);
+    final timerNotifier = ref.read(answerTimerProvider.notifier);
+
     final selected = ref.read(selectedIndexProvider);
     final question = ref.read(currentQuestionProvider);
-    final choicesAsync = ref.read(currentChoicesProvider);
-    final choices = choicesAsync.value ?? [];
+    final choices = ref.read(currentChoicesProvider).value ?? [];
     final progress = ref.read(progressProvider).value;
 
     if (selected != null || question == null || progress == null) return;
+    if (index >= choices.length) return;
 
-    ref.read(selectedIndexProvider.notifier).state = index;
+    selectedNotifier.state = index;
 
     final isLast = progress.currentIndex + 1 >= progress.questionIds.length;
 
     try {
-      await ref.read(answerProvider.notifier).chooseAnswer(question.id, choices[index].id);
+      await answerNotifier.chooseAnswer(question.id, choices[index].id);
       await Future.delayed(const Duration(milliseconds: 700));
 
       if (isLast) {
-        ref.read(selectedIndexProvider.notifier).state = null;
-        ref.read(answerTimerProvider.notifier).activateOptimistically();
-        ref.read(progressProvider.notifier).reset();
+        timerNotifier.activateOptimistically();
+        progressNotifier.reset();
+        selectedNotifier.state = null;
         try {
-          await ref.read(progressProvider.notifier).completeProgress();
-          await ref.read(answerTimerProvider.notifier).startAnswerTimer();
-        } catch (e) {
-          await ref.read(answerTimerProvider.notifier).loadAnswerTimer();
-          await ref.read(progressProvider.notifier).loadProgress();
-          rethrow;
+          await progressNotifier.completeProgress();
+          await timerNotifier.startAnswerTimer();
+        } catch (_) {
+          await timerNotifier.loadAnswerTimer();
+          await progressNotifier.loadProgress();
         }
       } else {
-        await goNext();
+        await _goNext(progressNotifier, timerNotifier, selectedNotifier);
       }
     } catch (e) {
-      errorSnackBar(context, '답변 저장 실패');
+      selectedNotifier.state = null;
+      if (mounted) errorSnackBar(context, '답변 저장 실패');
     }
   }
 
-  Future<void> goNext() async {
-    ref.read(selectedIndexProvider.notifier).state = null;
+  Future<void> _goNext(
+    ProgressNotifier progressNotifier,
+    AnswerTimerNotifier timerNotifier,
+    StateController<int?> selectedNotifier,
+  ) async {
+    await progressNotifier.loadProgress();
 
-    await ref.read(progressProvider.notifier).loadProgress();
-
-    final updated = ref.read(progressProvider).value;
+    final updated = progressNotifier.currentProgress;
 
     if (updated != null &&
         (updated.isCompleted ||
             updated.currentIndex >= updated.questionIds.length)) {
-
-      await ref.read(progressProvider.notifier).completeProgress();
-      await ref.read(answerTimerProvider.notifier).startAnswerTimer();
-      ref.read(progressProvider.notifier).reset();
+      timerNotifier.activateOptimistically();
+      progressNotifier.reset();
+      try {
+        await progressNotifier.completeProgress();
+        await timerNotifier.startAnswerTimer();
+      } catch (_) {}
     }
+
+    selectedNotifier.state = null;
   }
 
   @override
@@ -114,6 +128,7 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
 
     final currentIndex = progress.value?.currentIndex ?? 0;
     final total = progress.value?.questionIds.length ?? 0;
+    final displayStep = total == 0 ? 0 : (currentIndex + 1).clamp(1, total);
 
     return Column(
       children: [
@@ -134,7 +149,7 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
                     FractionallySizedBox(
                       widthFactor: total == 0
                           ? 0.0
-                          : ((currentIndex + 1) / total).clamp(0.0, 1.0),
+                          : (displayStep / total).clamp(0.0, 1.0),
                       child: Container(
                         height: 12,
                         decoration: BoxDecoration(
@@ -151,7 +166,7 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: '${currentIndex + 1}',
+                      text: '$displayStep',
                       style: buttonTextStyle.copyWith(color: context.textColor),
                     ),
                     TextSpan(
@@ -178,15 +193,35 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
               onTap: () => _onTap(ref, index),
             ),
             footer: GestureDetector(
-              onTap: () async {
-                await ref.read(progressProvider.notifier).skipProgress();
-                await goNext();
-              },
+              onTap: _skipping || selectedIndex != null
+                  ? null
+                  : () async {
+                      final progressNotifier =
+                          ref.read(progressProvider.notifier);
+                      final timerNotifier =
+                          ref.read(answerTimerProvider.notifier);
+                      final selectedNotifier =
+                          ref.read(selectedIndexProvider.notifier);
+                      setState(() => _skipping = true);
+                      try {
+                        await progressNotifier.skipProgress();
+                        await _goNext(
+                          progressNotifier,
+                          timerNotifier,
+                          selectedNotifier,
+                        );
+                      } finally {
+                        if (mounted) setState(() => _skipping = false);
+                      }
+                    },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('건너뛰기', style: FalletterTextStyle.body3),
-                  const Icon(Symbols.double_arrow, size: 12),
+                  Text(
+                    _skipping ? '처리 중...' : '건너뛰기',
+                    style: FalletterTextStyle.body3,
+                  ),
+                  if (!_skipping) const Icon(Symbols.double_arrow, size: 12),
                 ],
               ),
             ),
