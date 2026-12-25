@@ -93,7 +93,7 @@ class _PostEditViewState extends ConsumerState<PostEditView> {
                           Text.rich(
                               TextSpan(
                                   children: [
-                                    TextSpan(text: '${_contentController.text.length}', style: FalletterTextStyle.body2.copyWith(color: context.textColor)),
+                                    TextSpan(text: '${_contentController.text.characters.length}', style: FalletterTextStyle.body2.copyWith(color: context.textColor)),
                                     TextSpan(text: '/$maxLength', style: FalletterTextStyle.body2.copyWith(color: FalletterColor.gray500))
                                   ]
                               )
