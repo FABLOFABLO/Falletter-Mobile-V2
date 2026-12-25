@@ -89,14 +89,25 @@ class _JoinAgreementViewState extends ConsumerState<JoinAgreementView> {
                           .read(signUpProvider.notifier)
                           .signup(request);
                       if (success) {
-                        await ref.read(signInProvider.notifier).signIn(
-                            email: state.email!.trim(),
-                            password: state.password!
-                        );
                         ref.read(signupCompleteProvider.notifier).state = true;
+                        final signedIn = await ref
+                            .read(signInProvider.notifier)
+                            .signIn(
+                                email: state.email!.trim(),
+                                password: state.password!
+                            );
+                        if (!signedIn) {
+                          if (mounted) {
+                            errorSnackBar(context,
+                                '가입은 완료됐어요\n로그인에 실패했으니 다시 로그인해주세요');
+                          }
+                          return;
+                        }
                         try {
                           await ref.read(userInfoProvider.notifier).getUserInfo();
-                        } catch (_) {}
+                        } catch (_) {
+                          ref.invalidate(userInfoProvider);
+                        }
                         if (mounted) context.go(RoutePaths.main);
                       } else {
                         if (mounted) {
