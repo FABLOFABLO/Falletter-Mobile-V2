@@ -40,8 +40,9 @@ class TokenRefresher {
       final statusCode = e.response?.statusCode;
       if (statusCode == 401 || statusCode == 403) {
         await tokenStorage.clear();
+        return false;
       }
-      return false;
+      rethrow;
     }
   }
 }
