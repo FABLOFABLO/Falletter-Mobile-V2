@@ -52,6 +52,8 @@ final appInitProvider = FutureProvider<void>((ref) async {
   final access = await storage.readAccessToken();
 
   if (access == null || JwtUtils.isExpired(access)) {
-    await ref.read(tokenRefresherProvider).refresh();
+    try {
+      await ref.read(tokenRefresherProvider).refresh();
+    } catch (_) {}
   }
 });

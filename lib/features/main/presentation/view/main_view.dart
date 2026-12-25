@@ -37,6 +37,7 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
     with WidgetsBindingObserver {
   late ScrollController _scrollController;
   bool _postsLoading = true;
+  bool _suspensionChecking = false;
 
   @override
   void initState() {
@@ -102,8 +103,13 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
     if (state != AppLifecycleState.resumed) return;
 
     Future.microtask(() async {
-      if (!mounted) return;
-      await enforceSuspensionCheck(context, ref);
+      if (!mounted || _suspensionChecking) return;
+      _suspensionChecking = true;
+      try {
+        await enforceSuspensionCheck(context, ref);
+      } finally {
+        if (mounted) _suspensionChecking = false;
+      }
     });
   }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:falletter_mobile_v2/core/network/dio.dart';
 import 'package:falletter_mobile_v2/features/auth/data/service/auth_api_service.dart';
 import 'package:falletter_mobile_v2/features/user/data/service/user_api_service.dart';
@@ -145,10 +146,18 @@ class SignUpNotifier extends StateNotifier<SignupState> {
 
       state = state.copyWith(isLoading: false);
       return true;
+    } on DioException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        hasError: e.response?.statusCode == 409
+            ? '이미 가입된 이메일입니다'
+            : '인증번호 전송에 실패했습니다\n잠시 후 다시 시도해주세요',
+      );
+      return false;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        hasError: '이미 가입된 이메일입니다.',
+        hasError: '인증번호 전송에 실패했습니다\n잠시 후 다시 시도해주세요',
       );
       return false;
     }

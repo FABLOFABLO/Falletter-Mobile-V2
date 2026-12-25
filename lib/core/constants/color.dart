@@ -21,7 +21,7 @@ abstract final class FalletterColor {
   static const Color gray900 = Color(0xFF414141);
   static const Color darkTheme = Color(0xFF3D3D3D);
   static const List<Color> blueGradient = [
-    Color(0xFF0CDFE6),
+    Color(0xFF86FBFF),
     Color(0xFF93AAFF),
   ];
   static const List<Color> pinkGradient = [

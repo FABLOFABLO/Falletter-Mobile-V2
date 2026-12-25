@@ -66,7 +66,7 @@ Map<AppTheme, ThemeColors> appThemeColors = {
     button: FalletterGradient.horizontal(FalletterColor.blueGradient),
     floatingButton: FalletterGradient.vertical(FalletterColor.blueGradient),
     letterModalBorder: FalletterGradient.horizontal(FalletterColor.blueGradient),
-    bottomNavIcon: FalletterGradient.horizontal(FalletterColor.blueGradient),
+    bottomNavIcon: FalletterGradient.vertical(FalletterColor.blueGradient),
     profile: FalletterGradient.vertical(FalletterColor.blueGradient),
     progressIndicator: FalletterGradient.horizontal(FalletterColor.blueGradient),
     answerButton: FalletterGradient.vertical(FalletterColor.blueGradient),

@@ -16,6 +16,9 @@ class DioClient {
       baseUrl: ApiEndpoints.baseUrl,
       contentType: Headers.jsonContentType,
       responseType: ResponseType.json,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 30),
       headers: {Headers.acceptHeader: Headers.jsonContentType},
     ),
   ) {
@@ -27,7 +30,11 @@ class DioClient {
           tokenStorage: tokenStorage,
           tokenRefresher: TokenRefresher(tokenStorage),
           onAuthFailed: () {
-            router.go('/splash');
+            final location =
+                router.routerDelegate.currentConfiguration.uri.path;
+            if (location != '/splash') {
+              router.go('/splash');
+            }
           }
       )
     );

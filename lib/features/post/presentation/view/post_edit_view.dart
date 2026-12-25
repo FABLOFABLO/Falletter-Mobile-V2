@@ -28,7 +28,7 @@ class PostEditView extends ConsumerStatefulWidget {
 class _PostEditViewState extends ConsumerState<PostEditView> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  final int maxLength = 200;
+  final int maxLength = 256;
 
   @override
   void initState() {
@@ -93,7 +93,7 @@ class _PostEditViewState extends ConsumerState<PostEditView> {
                           Text.rich(
                               TextSpan(
                                   children: [
-                                    TextSpan(text: '${_contentController.text.length}', style: FalletterTextStyle.body2.copyWith(color: context.textColor)),
+                                    TextSpan(text: '${_contentController.text.characters.length}', style: FalletterTextStyle.body2.copyWith(color: context.textColor)),
                                     TextSpan(text: '/$maxLength', style: FalletterTextStyle.body2.copyWith(color: FalletterColor.gray500))
                                   ]
                               )

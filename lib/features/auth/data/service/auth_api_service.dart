@@ -7,18 +7,14 @@ class AuthApiService {
   AuthApiService(this.dio);
 
   Future<void> sendEmailVerify({required String email}) async {
-    try {
-      final response = await dio.post(
-          ApiEndpoints.emailVerify,
-        data: {
-            'email': '$email@dsm.hs.kr'
-        }
-      );
-      if (response.statusCode == 200) return;
-      throw Exception('이메일 인증코드 발송 실패');
-    } catch(e) {
-      throw Exception('이메일 인증코드 발송 실패: $e');
-    }
+    final response = await dio.post(
+        ApiEndpoints.emailVerify,
+      data: {
+          'email': '$email@dsm.hs.kr'
+      }
+    );
+    if (response.statusCode == 200) return;
+    throw Exception('이메일 인증코드 발송 실패');
   }
 
   Future<bool> checkVerifyCode({required String email, required String verifyCode}) async {

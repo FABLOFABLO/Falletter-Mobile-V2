@@ -96,7 +96,8 @@ class LetterModal extends ConsumerWidget {
     final selectedTheme = ref.watch(themeProvider);
     final themeColors = appThemeColors[selectedTheme]!;
 
-    final closeButtonSize = MediaQuery.of(context).size.width * 0.13;
+    final closeButtonSize =
+        (MediaQuery.of(context).size.width * 0.13).clamp(0.0, 80.0);
     const height = SizedBox(height: 12);
     final divider = Divider(color: context.borderColor, height: 1);
 
