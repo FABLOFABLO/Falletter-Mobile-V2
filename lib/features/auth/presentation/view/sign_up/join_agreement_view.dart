@@ -51,11 +51,14 @@ class _JoinAgreementViewState extends ConsumerState<JoinAgreementView> {
                 style: FalletterTextStyle.button,
               ),
               const SizedBox(height: 34),
-              CheckButton(
-                toggle: toggleBox.checkBoxList,
-                isChecked: agreeCheck,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: CheckButton(
+                    toggle: toggleBox.checkBoxList,
+                    isChecked: agreeCheck,
+                  ),
+                ),
               ),
-              const Spacer(),
               Padding(
                 padding: const EdgeInsets.only(bottom: 20),
                 child: CustomElevatedButton(
