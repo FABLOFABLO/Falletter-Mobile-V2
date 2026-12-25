@@ -93,8 +93,10 @@ class _JoinAgreementViewState extends ConsumerState<JoinAgreementView> {
                             email: state.email!.trim(),
                             password: state.password!
                         );
-                        await ref.read(userInfoProvider.notifier).getUserInfo();
                         ref.read(signupCompleteProvider.notifier).state = true;
+                        try {
+                          await ref.read(userInfoProvider.notifier).getUserInfo();
+                        } catch (_) {}
                         if (mounted) context.go(RoutePaths.main);
                       } else {
                         if (mounted) {
