@@ -27,7 +27,11 @@ class DioClient {
           tokenStorage: tokenStorage,
           tokenRefresher: TokenRefresher(tokenStorage),
           onAuthFailed: () {
-            router.go('/splash');
+            final location =
+                router.routerDelegate.currentConfiguration.uri.path;
+            if (location != '/splash') {
+              router.go('/splash');
+            }
           }
       )
     );
