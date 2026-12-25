@@ -75,7 +75,11 @@ class _EmailViewState extends ConsumerState<EmailView> {
                             context.push(RoutePaths.verifyCode);
                           }
                           else {
-                            errorSnackBar(context, '이미 인증번호를 발송한 이메일입니다\n잠시 후 시도하거나 다른 이메일로 시도해주세요');
+                            errorSnackBar(
+                              context,
+                              ref.read(signUpProvider).hasError ??
+                                  '인증번호 전송에 실패했습니다\n잠시 후 다시 시도해주세요',
+                            );
                           }
                         }
                       : null,

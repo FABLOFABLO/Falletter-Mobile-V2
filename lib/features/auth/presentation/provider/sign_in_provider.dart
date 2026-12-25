@@ -62,8 +62,10 @@ class SignInNotifier extends Notifier<SignInState> {
           refreshToken: token.refreshToken
       );
 
-      final fcmApi = ref.read(fcmDeviceApiServiceProvider);
-      await FcmService.instance.registerToken(fcmApi);
+      try {
+        final fcmApi = ref.read(fcmDeviceApiServiceProvider);
+        await FcmService.instance.registerToken(fcmApi);
+      } catch (_) {}
 
       return true;
     } catch(e) {
