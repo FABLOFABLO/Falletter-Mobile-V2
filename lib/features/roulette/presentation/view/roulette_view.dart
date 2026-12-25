@@ -56,6 +56,7 @@ class RouletteView extends ConsumerWidget {
                       },
                       child: Text('닫기',
                           style: FalletterTextStyle.subTitle2
+                              .copyWith(color: Colors.white)
                       ),
                     ),
                   ),

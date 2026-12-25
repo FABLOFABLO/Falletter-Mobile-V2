@@ -95,7 +95,7 @@ class _RouletteRewardViewState extends ConsumerState<RouletteRewardView> {
                         Text(
                           '출석체크 보상',
                           style: FalletterTextStyle.title3.copyWith(
-                            color: context.textColor,
+                            color: Colors.white,
                           ),
                         ),
                         GradientText(
@@ -115,7 +115,8 @@ class _RouletteRewardViewState extends ConsumerState<RouletteRewardView> {
                             },
                             child: Text(
                               '닫기',
-                              style: FalletterTextStyle.subTitle2,
+                              style: FalletterTextStyle.subTitle2
+                                  .copyWith(color: Colors.white),
                             ),
                           ),
                         ),
