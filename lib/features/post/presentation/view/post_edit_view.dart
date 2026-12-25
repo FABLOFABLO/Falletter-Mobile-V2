@@ -28,7 +28,7 @@ class PostEditView extends ConsumerStatefulWidget {
 class _PostEditViewState extends ConsumerState<PostEditView> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _contentController = TextEditingController();
-  final int maxLength = 200;
+  final int maxLength = 256;
 
   @override
   void initState() {
