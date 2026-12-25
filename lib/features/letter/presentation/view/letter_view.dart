@@ -59,8 +59,8 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
   @override
   Widget build(BuildContext context) {
     final letterState = ref.watch(letterProvider);
-    final count = letterState.value?.count.letterCount ?? 0;
-    final isNextStep = letterState.value?.valid ?? false;
+    final count = letterState.valueOrNull?.count.letterCount ?? 0;
+    final isNextStep = letterState.valueOrNull?.valid ?? false;
     final style = FalletterTextStyle.subTitle1;
 
     if (letterState.isLoading || letterState.hasError) {

@@ -30,7 +30,7 @@ class LetterStateNotifier extends StateNotifier<AsyncValue<LetterState>> {
     required String inputStudent,
     required String content,
   }) {
-    final current = state.value;
+    final current = state.valueOrNull;
     if (current == null) return false;
 
     final nameValid = selectName.isNotEmpty && selectName == inputStudent;

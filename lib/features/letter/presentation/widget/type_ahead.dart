@@ -27,7 +27,7 @@ class TypeAhead extends ConsumerWidget {
     final students = ref.watch(studentProvider);
     final userAsync = ref.watch(userInfoProvider);
     final letterState = ref.watch(letterProvider);
-    final count = letterState.value?.count.letterCount ?? 0;
+    final count = letterState.valueOrNull?.count.letterCount ?? 0;
     final scrollController = ScrollController();
     return TypeAheadField<StudentModel>(
       controller: controller,
