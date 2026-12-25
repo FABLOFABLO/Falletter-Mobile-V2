@@ -86,7 +86,10 @@ class _QuestionViewState extends ConsumerState<QuestionView> {
       try {
         await progressNotifier.completeProgress();
         await timerNotifier.startAnswerTimer();
-      } catch (_) {}
+      } catch (_) {
+        await timerNotifier.loadAnswerTimer();
+        await progressNotifier.loadProgress();
+      }
     }
 
     selectedNotifier.state = null;

@@ -27,8 +27,8 @@ class ProgressNotifier extends StateNotifier<AsyncValue<ProgressModel?>> {
       final progress = await apiService.getProgress();
       hasTriedCreate = false;
       state = AsyncValue.data(progress);
-    } on DioException catch (_) {
-      if (!hasTriedCreate) {
+    } on DioException catch (e) {
+      if (!hasTriedCreate || e.response?.statusCode == 404) {
         hasTriedCreate = true;
 
         try {
@@ -40,8 +40,8 @@ class ProgressNotifier extends StateNotifier<AsyncValue<ProgressModel?>> {
           hasTriedCreate = false;
           state = AsyncValue.data(progress);
           return;
-        } catch (_) {
-          state = const AsyncValue.data(null);
+        } catch (err, st) {
+          state = AsyncValue.error(err, st);
           return;
         }
       }
