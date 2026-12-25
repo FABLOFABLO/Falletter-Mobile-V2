@@ -72,7 +72,7 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '${_titleController.text.length}',
+                                  text: '${_titleController.text.characters.length}',
                                   style: FalletterTextStyle.body2.copyWith(
                                     color: context.textColor,
                                   ),
@@ -106,7 +106,7 @@ class _PostCreateViewState extends ConsumerState<PostCreateView> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '${_contentController.text.length}',
+                                  text: '${_contentController.text.characters.length}',
                                   style: FalletterTextStyle.body2.copyWith(
                                     color: context.textColor,
                                   ),
