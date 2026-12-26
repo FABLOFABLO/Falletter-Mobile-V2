@@ -30,7 +30,7 @@ class LetterStateNotifier extends StateNotifier<AsyncValue<LetterState>> {
     required String inputStudent,
     required String content,
   }) {
-    final current = state.value;
+    final current = state.valueOrNull;
     if (current == null) return false;
 
     final nameValid = selectName.isNotEmpty && selectName == inputStudent;
@@ -46,8 +46,9 @@ class LetterStateNotifier extends StateNotifier<AsyncValue<LetterState>> {
     try {
       final count = await apiService.getLetterCount();
       state = AsyncValue.data(LetterState(count: count, valid: false));
-    } catch(e) {
+    } catch(e, st) {
       develop.log('error: $e');
+      state = AsyncValue.error(e, st);
     }
   }
 

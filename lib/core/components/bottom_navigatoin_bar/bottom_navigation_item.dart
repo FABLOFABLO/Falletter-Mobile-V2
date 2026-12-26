@@ -2,9 +2,11 @@ import 'package:falletter_mobile_v2/core/components/gradient/gradient_icon.dart'
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class BottomNavItem extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final String? svgAsset;
   final String label;
   final bool isSelected;
   final Gradient gradient;
@@ -13,13 +15,47 @@ class BottomNavItem extends StatelessWidget {
 
   const BottomNavItem({
     super.key,
-    required this.icon,
+    this.icon,
+    this.svgAsset,
     required this.label,
     required this.isSelected,
     required this.gradient,
     required this.onTap,
     this.showBadge = false,
   });
+
+  Widget _buildIcon() {
+    if (svgAsset != null) {
+      final svg = SvgPicture.asset(
+        svgAsset!,
+        width: 24,
+        height: 24,
+        colorFilter: ColorFilter.mode(
+          isSelected ? Colors.white : FalletterColor.gray700,
+          BlendMode.srcIn,
+        ),
+      );
+      if (isSelected) {
+        return ShaderMask(
+          shaderCallback: (bounds) => gradient.createShader(bounds),
+          child: svg,
+        );
+      }
+      return svg;
+    }
+
+    return isSelected
+        ? CustomGradientIcon(
+            icon: icon!,
+            gradient: gradient,
+            fill: 1,
+          )
+        : Icon(
+            icon,
+            color: FalletterColor.gray700,
+            fill: 1,
+          );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,17 +68,7 @@ class BottomNavItem extends StatelessWidget {
             Stack(
               alignment: Alignment.topRight,
               children: [
-                isSelected
-                    ? CustomGradientIcon(
-                  icon: icon,
-                  gradient: gradient,
-                  fill: 1,
-                )
-                    : Icon(
-                  icon,
-                  color: FalletterColor.gray700,
-                  fill: 1,
-                ),
+                _buildIcon(),
                 if (showBadge)
                   Container(
                     width: 8,

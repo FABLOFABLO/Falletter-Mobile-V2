@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:falletter_mobile_v2/core/components/gradient/gradient_text.dart';
 import 'package:falletter_mobile_v2/core/components/progress/circle_progress.dart';
@@ -52,11 +51,8 @@ class _RouletteTimerViewState extends ConsumerState<RouletteTimerView> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(
-                color: context.bgColor.withAlpha(204),
-              ),
+            child: Container(
+              color: Colors.black54,
             ),
           ),
           SafeArea(
@@ -67,7 +63,9 @@ class _RouletteTimerViewState extends ConsumerState<RouletteTimerView> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 30),
-                      child: Text('다음 출석체크까지', style: FalletterTextStyle.title3),
+                      child: Text('다음 출석체크까지',
+                          style: FalletterTextStyle.title3
+                              .copyWith(color: Colors.white)),
                     ),
                     Stack(
                       alignment: Alignment.center,
@@ -105,7 +103,7 @@ class _RouletteTimerViewState extends ConsumerState<RouletteTimerView> {
                           },
                           child: Text('닫기',
                               style: FalletterTextStyle.subTitle2.copyWith(
-                                  
+                                  color: Colors.white
                               )
                           ),
                         )

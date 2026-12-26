@@ -1,6 +1,4 @@
-import 'dart:ui';
 import 'package:falletter_mobile_v2/core/components/gradient/gradient_text.dart';
-import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
 import 'package:falletter_mobile_v2/features/roulette/presentation/provider/roulette_provider.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
@@ -24,11 +22,8 @@ class RouletteView extends ConsumerWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-              child: Container(
-                color: context.bgColor.withAlpha(204),
-              ),
+            child: Container(
+              color: Colors.black54,
             ),
           ),
           SafeArea(
@@ -37,7 +32,11 @@ class RouletteView extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.15),
-                    child: Text('누군지 알 수 있는', style: FalletterTextStyle.title3),
+                    child: Text(
+                      '누군지 알 수 있는',
+                      style: FalletterTextStyle.title3
+                          .copyWith(color: Colors.white),
+                    ),
                   ),
                   GradientText(
                       text: '출석체크 랜덤 블록',
@@ -57,6 +56,7 @@ class RouletteView extends ConsumerWidget {
                       },
                       child: Text('닫기',
                           style: FalletterTextStyle.subTitle2
+                              .copyWith(color: Colors.white)
                       ),
                     ),
                   ),

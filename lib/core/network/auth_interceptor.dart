@@ -66,7 +66,9 @@ class AuthInterceptor extends Interceptor {
     try {
       refreshed = await tokenRefresher.refresh();
     } catch (_) {
-      refreshed = false;
+      _refreshCompleter?.complete(false);
+      _isRefreshing = false;
+      return handler.next(err);
     }
 
     if (!refreshed) {

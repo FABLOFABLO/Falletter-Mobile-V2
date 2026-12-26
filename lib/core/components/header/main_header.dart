@@ -93,6 +93,7 @@ class _MainHeaderState extends ConsumerState<MainHeader> {
 
                     await showGeneralDialog(
                       context: context,
+                      barrierColor: Colors.transparent,
                       pageBuilder: (_, __, ___) => timer.isActive
                           ? RouletteTimerView()
                           : const RouletteView(),

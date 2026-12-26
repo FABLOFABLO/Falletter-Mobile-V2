@@ -91,7 +91,7 @@ class _FalletterMypageViewState extends ConsumerState<FalletterMypageView> {
     final myInfo = ref.watch(userInfoProvider);
     final letterState = ref.watch(letterProvider);
     final brickState = ref.watch(brickCountProvider);
-    final letterCount = letterState.value?.count.letterCount ?? 0;
+    final letterCount = letterState.valueOrNull?.count.letterCount ?? 0;
     final brickCount = brickState.value?.brickCount ?? 0;
 
     ref.listen(tabReselectProvider, (previous, current) {

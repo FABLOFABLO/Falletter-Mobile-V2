@@ -18,15 +18,23 @@ class CustomBottomNavigationBar extends ConsumerWidget {
     required this.onTap,
   });
 
-  static const _icons = [
+  static const _icons = <IconData?>[
     Symbols.home,
     Symbols.mail,
+    null,
     Symbols.brick,
-    Symbols.notifications,
     Symbols.person,
   ];
 
-  static const _labels = ['홈', '레터', '답변', '알림', '마이페이지'];
+  static const _svgAssets = <String?>[
+    null,
+    null,
+    'assets/svg/bottom_nav_item/question_mark.svg',
+    null,
+    null,
+  ];
+
+  static const _labels = ['홈', '레터', '질문', '답변', '마이페이지'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,6 +63,7 @@ class CustomBottomNavigationBar extends ConsumerWidget {
 
               return BottomNavItem(
                 icon: _icons[index],
+                svgAsset: _svgAssets[index],
                 label: _labels[index],
                 isSelected: isSelected,
                 gradient: themeColors.bottomNavIcon,
