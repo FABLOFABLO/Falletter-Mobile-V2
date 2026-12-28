@@ -177,7 +177,7 @@ class _ReportModalState extends ConsumerState<ReportModal> {
                           }
                         : null,
                     child: Container(
-                      width: 350,
+                      width: double.infinity,
                       height: 52,
                       decoration: BoxDecoration(
                         color: isActive
