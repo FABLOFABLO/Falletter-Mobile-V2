@@ -8,8 +8,8 @@ import 'package:falletter_mobile_v2/core/router/route_paths.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/provider/signup_provider.dart';
 import 'package:flutter/material.dart' hide Action;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 class SetGenderView extends ConsumerWidget {
   const SetGenderView({super.key});
@@ -20,6 +20,15 @@ class SetGenderView extends ConsumerWidget {
 
   static final Color blue = FalletterColor.blueGradient.first;
   static final Color pink = FalletterColor.pinkGradient.first;
+
+  Widget _genderIcon(String asset, Color color) {
+    return SvgPicture.asset(
+      asset,
+      width: 100,
+      height: 100,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,8 +51,7 @@ class SetGenderView extends ConsumerWidget {
                   Expanded(
                     child: SelectableButton(
                       label: '남성',
-                      icon: Symbols.man,
-                      iconColor: blue,
+                      iconWidget: _genderIcon('assets/svg/gender/man.svg', blue),
                       isSelected: selectGender == 'MALE',
                       onTap: () {
                         _selectGender(ref, 'MALE');
@@ -54,8 +62,7 @@ class SetGenderView extends ConsumerWidget {
                   Expanded(
                     child: SelectableButton(
                       label: '여성',
-                      icon: Symbols.woman,
-                      iconColor: pink,
+                      iconWidget: _genderIcon('assets/svg/gender/woman.svg', pink),
                       isSelected: selectGender == 'FEMALE',
                       onTap: () {
                         _selectGender(ref, 'FEMALE');

@@ -59,6 +59,7 @@ flutter:
   assets:
     - assets/
     - assets/svg/
+    - assets/svg/gender/
     - assets/svg/brick/
     - assets/svg/letter/
     - assets/svg/notice/
