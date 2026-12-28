@@ -38,11 +38,7 @@ class NoticeItem {
       questionId: json['questionId'] ?? json['question_id'] ?? 0,
       targetUserId: json['targetUserId'] ?? json['target_user_id'] ?? 0,
       writerUserId: json['writerUserId'] ?? json['writer_user_id'] ?? 0,
-      createdAt: DateTime.parse(
-        json['createdAt'] ??
-            json['created_at'] ??
-            DateTime.now().toIso8601String(),
-      ),
+      createdAt: parseServerTime(json['createdAt'] ?? json['created_at']),
       isRead: json['isRead'] ?? json['is_read'] ?? false,
     );
   }
@@ -228,11 +224,7 @@ class NoticeDetail {
       questionId: json['questionId'] ?? json['question_id'] ?? 0,
       targetUserId: json['targetUserId'] ?? json['target_user_id'] ?? 0,
       writerUserId: json['writerUserId'] ?? json['writer_user_id'] ?? 0,
-      createdAt: DateTime.parse(
-        json['createdAt'] ??
-            json['created_at'] ??
-            DateTime.now().toIso8601String(),
-      ),
+      createdAt: parseServerTime(json['createdAt'] ?? json['created_at']),
       hintData: hint,
     );
   }
