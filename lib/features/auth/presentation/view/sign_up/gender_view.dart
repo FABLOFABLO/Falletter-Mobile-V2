@@ -1,7 +1,6 @@
 import 'package:falletter_mobile_v2/core/components/app_bar/custom_app_bar.dart';
 import 'package:falletter_mobile_v2/core/components/button/elevated_button.dart';
 import 'package:falletter_mobile_v2/core/components/button/selectable_button.dart';
-import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
@@ -18,16 +17,8 @@ class SetGenderView extends ConsumerWidget {
     ref.read(signUpProvider.notifier).setGender(value);
   }
 
-  static final Color blue = FalletterColor.blueGradient.first;
-  static final Color pink = FalletterColor.pinkGradient.first;
-
-  Widget _genderIcon(String asset, Color color) {
-    return SvgPicture.asset(
-      asset,
-      width: 100,
-      height: 100,
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-    );
+  Widget _genderIcon(String asset) {
+    return SvgPicture.asset(asset);
   }
 
   @override
@@ -51,7 +42,7 @@ class SetGenderView extends ConsumerWidget {
                   Expanded(
                     child: SelectableButton(
                       label: '남성',
-                      iconWidget: _genderIcon('assets/svg/gender/man.svg', blue),
+                      iconWidget: _genderIcon('assets/svg/sign_up/man.svg'),
                       isSelected: selectGender == 'MALE',
                       onTap: () {
                         _selectGender(ref, 'MALE');
@@ -62,7 +53,7 @@ class SetGenderView extends ConsumerWidget {
                   Expanded(
                     child: SelectableButton(
                       label: '여성',
-                      iconWidget: _genderIcon('assets/svg/gender/woman.svg', pink),
+                      iconWidget: _genderIcon('assets/svg/sign_up/woman.svg'),
                       isSelected: selectGender == 'FEMALE',
                       onTap: () {
                         _selectGender(ref, 'FEMALE');
