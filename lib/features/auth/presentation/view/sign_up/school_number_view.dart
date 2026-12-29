@@ -74,7 +74,9 @@ class _SchoolNumberViewState extends ConsumerState<SchoolNumberView> {
                 CustomTextFormField(
                   maxLength: 4,
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp('[ㄱ-ㅎㅏ-ㅣ가-힣]')),
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'[가-힣\u3130-\u318F\u1100-\u11FF]'),
+                    ),
                   ],
                   onChanged: (value) {
                     _writeName(value);
