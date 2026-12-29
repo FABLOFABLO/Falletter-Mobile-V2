@@ -52,7 +52,7 @@ class BlockPostCard extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                content,
+                content.replaceAll(RegExp(r'[\n\r]+'), ' '),
                 style: FalletterTextStyle.body4.copyWith(
                   color: FalletterColor.gray400,
                 ),
