@@ -198,7 +198,7 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
                           Padding(
                             padding: EdgeInsets.symmetric(vertical: 3),
                             child: Text(
-                              post.content,
+                              post.content.replaceAll(RegExp(r'[\n\r]+'), ' '),
                               style: FalletterTextStyle.body4,
                               overflow: TextOverflow.ellipsis,
                             ),

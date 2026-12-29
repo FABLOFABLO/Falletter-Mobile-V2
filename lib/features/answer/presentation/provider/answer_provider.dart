@@ -7,6 +7,7 @@ import 'package:falletter_mobile_v2/features/user/data/model/student_model.dart'
 import 'package:falletter_mobile_v2/features/user/presentation/provider/user_info_provider.dart';
 import 'package:falletter_mobile_v2/features/answer/presentation/provider/progress_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final questionApiServiceProvider = Provider<QuestionApiService>((ref) {
   final dio = ref.read(dioClientProvider).dio;
@@ -67,39 +68,39 @@ final allNamesProvider = FutureProvider<List<StudentModel>>((ref) async {
   return await api.getAllStudent();
 });
 
-final currentChoicesProvider = FutureProvider<List<StudentModel>>((ref) {
-  final progress = ref.watch(progressProvider);
-  final studentsAsync = ref.watch(allNamesProvider);
-  final userAsync = ref.watch(userInfoProvider);
+final currentChoicesProvider = FutureProvider<List<StudentModel>>((ref) async {
+  final progress = ref.watch(progressProvider).valueOrNull;
+  final students = ref.watch(allNamesProvider).valueOrNull;
+  final user = ref.watch(userInfoProvider).valueOrNull;
 
-  if (!progress.hasValue || progress.value == null) return [];
+  if (progress == null || students == null || user == null) {
+    return <StudentModel>[];
+  }
 
-  return studentsAsync.when(
-    data: (students) {
-      return userAsync.when(
-        data: (user) {
-          final filtered = students.where((e) => e.id != user.id).toList();
+  final filtered = students.where((e) => e.id != user.id).toList();
+  if (filtered.isEmpty) return <StudentModel>[];
 
-          if (filtered.isEmpty) return <StudentModel>[];
+  final prefs = await SharedPreferences.getInstance();
+  final key = 'question_choices_${progress.progressId}_${progress.currentIndex}';
 
-          final start = progress.value!.currentIndex * 4;
-          final result = filtered.skip(start).take(4).toList();
+  final saved = prefs.getStringList(key);
+  if (saved != null) {
+    final byId = {for (final s in filtered) s.id.toString(): s};
+    final restored =
+        saved.map((e) => byId[e]).whereType<StudentModel>().toList();
+    if (restored.length == 4) return restored;
+  }
 
-          var i = 0;
-          while (result.length < 4) {
-            result.add(filtered[i % filtered.length]);
-            i++;
-          }
-
-          return result;
-        },
-        loading: () => [],
-        error: (_, __) => [],
-      );
-    },
-    loading: () => [],
-    error: (_, __) => [],
+  final pool = [...filtered]..shuffle();
+  final result = <StudentModel>[];
+  for (var i = 0; result.length < 4; i++) {
+    result.add(pool[i % pool.length]);
+  }
+  await prefs.setStringList(
+    key,
+    result.map((s) => s.id.toString()).toList(),
   );
+  return result;
 });
 
 final selectedIndexProvider = StateProvider<int?>((ref) => null);

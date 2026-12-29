@@ -116,8 +116,8 @@ class _CheckButtonState extends ConsumerState<CheckButton> {
                   : const SizedBox(height: 20, width: 20),
             ),
             const SizedBox(width: 12),
-            text,
-            const Spacer(),
+            Expanded(child: text),
+            const SizedBox(width: 12),
             if (navigator != null)
               GestureDetector(
                 onTap: () {
