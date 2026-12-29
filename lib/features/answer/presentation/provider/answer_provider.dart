@@ -78,7 +78,7 @@ final currentChoicesProvider = FutureProvider<List<StudentModel>>((ref) async {
   }
 
   final filtered = students.where((e) => e.id != user.id).toList();
-  if (filtered.length < 4) return filtered;
+  if (filtered.isEmpty) return <StudentModel>[];
 
   final prefs = await SharedPreferences.getInstance();
   final key = 'question_choices_${progress.progressId}_${progress.currentIndex}';
@@ -92,7 +92,10 @@ final currentChoicesProvider = FutureProvider<List<StudentModel>>((ref) async {
   }
 
   final pool = [...filtered]..shuffle();
-  final result = pool.take(4).toList();
+  final result = <StudentModel>[];
+  for (var i = 0; result.length < 4; i++) {
+    result.add(pool[i % pool.length]);
+  }
   await prefs.setStringList(
     key,
     result.map((s) => s.id.toString()).toList(),
