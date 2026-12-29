@@ -10,7 +10,6 @@ import 'package:falletter_mobile_v2/features/user/presentation/provider/theme_ch
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 class ThemeSelectView extends ConsumerStatefulWidget {
   const ThemeSelectView({super.key});
@@ -103,7 +102,16 @@ class _ThemeSelectViewState extends ConsumerState<ThemeSelectView> {
     return SizedBox(
       width: (MediaQuery.sizeOf(context).width - cardBetween - 40) / 2,
       child: SelectableButton(
-        icon: Symbols.circle,
+        iconWidget: SizedBox(
+          width: 100,
+          height: 100,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: gradient,
+            ),
+          ),
+        ),
         iconGradient: gradient,
         label: label,
         isSelected: isSelected,

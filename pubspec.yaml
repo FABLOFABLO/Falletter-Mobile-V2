@@ -1,7 +1,7 @@
 name: falletter_mobile_v2
 description: "This is an anonymous communication community service exclusively for DSM students."
 publish_to: 'none'
-version: 1.0.1+14
+version: 1.0.2+15
 
 environment:
   sdk: ^3.11.4
@@ -59,6 +59,7 @@ flutter:
   assets:
     - assets/
     - assets/svg/
+    - assets/svg/sign_up/
     - assets/svg/brick/
     - assets/svg/letter/
     - assets/svg/notice/

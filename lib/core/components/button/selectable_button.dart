@@ -49,15 +49,22 @@ class SelectableButton extends ConsumerWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(32),
-                child: SizedBox(
-                  width: 100,
-                  height: 100,
-                  child: _buildIcon(context),
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                child: FractionallySizedBox(
+                  widthFactor: 0.5,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: _buildIcon(context),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 32),
+                padding: const EdgeInsets.only(bottom: 28),
                 child: Text(
                   label,
                   style: FalletterTextStyle.title2,
