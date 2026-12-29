@@ -1,5 +1,13 @@
 import 'package:intl/intl.dart';
 
+DateTime parseServerTime(String? raw) {
+  if (raw == null || raw.isEmpty) return DateTime.now();
+  final hasZone = raw.endsWith('Z') ||
+      raw.contains('+') ||
+      RegExp(r'-\d{2}:\d{2}$').hasMatch(raw);
+  return DateTime.parse(hasZone ? raw : '${raw}Z').toLocal();
+}
+
 String timeCheck(DateTime date) {
   final diff = DateTime.now().difference(date);
 
