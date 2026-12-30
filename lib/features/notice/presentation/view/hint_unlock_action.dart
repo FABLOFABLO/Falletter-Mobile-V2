@@ -1,5 +1,4 @@
 import 'package:falletter_mobile_v2/core/components/snack_bar/snack_bar.dart';
-import 'package:falletter_mobile_v2/core/constants/color_extension.dart';
 import 'package:falletter_mobile_v2/features/history/data/model/brick_use_check_model.dart';
 import 'package:falletter_mobile_v2/features/history/presentation/provider/brick_history_provider.dart';
 import 'package:falletter_mobile_v2/features/item/presentation/provider/brick_count_provider.dart';
@@ -88,7 +87,7 @@ Future<bool> performHintUnlock({
 
   final bool? result = await showDialog<bool>(
     context: context,
-    barrierColor: context.bgColor.withValues(alpha: 0.85),
+    barrierColor: Colors.black54,
     builder: (context) => HintUnlockDialog(requiredBricks: nextCost),
   );
 

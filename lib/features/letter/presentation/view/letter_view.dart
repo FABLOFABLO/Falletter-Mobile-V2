@@ -182,7 +182,7 @@ class _FalletterLetterViewState extends ConsumerState<FalletterLetterView> {
                                 .read(letterProvider.notifier)
                                 .updateLetterCount(-1);
                             await showDialog(
-                              barrierColor: context.bgColor.withOpacity(0.7),
+                              barrierColor: Colors.black54,
                               context: context,
                               builder: (_) => SendLetterModal(
                                 sendName: _peopleController.text,
