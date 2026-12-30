@@ -14,15 +14,32 @@ class FalletterAnswerView extends ConsumerStatefulWidget {
   ConsumerState<FalletterAnswerView> createState() => _FalletterAnswerViewState();
 }
 
-class _FalletterAnswerViewState extends ConsumerState<FalletterAnswerView> {
+class _FalletterAnswerViewState extends ConsumerState<FalletterAnswerView>
+    with WidgetsBindingObserver {
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() async {
-      await ref.read(answerTimerProvider.notifier).loadAnswerTimer();
-      ref.invalidate(answerCountdownProvider);
-    });
+    WidgetsBinding.instance.addObserver(this);
+    Future.microtask(() => _syncTimer());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncTimer();
+    }
+  }
+
+  Future<void> _syncTimer() async {
+    await ref.read(answerTimerProvider.notifier).loadAnswerTimer();
+    ref.invalidate(answerCountdownProvider);
   }
 
   @override

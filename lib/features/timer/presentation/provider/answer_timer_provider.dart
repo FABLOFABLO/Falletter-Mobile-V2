@@ -24,7 +24,7 @@ class AnswerTimerNotifier extends StateNotifier<TimerModel?> {
   void activateOptimistically() {
     state = TimerModel(
       userId: state?.userId ?? 0,
-      remainingSeconds: 14400,
+      remainingSeconds: 7200,
       isActive: true,
     );
   }
@@ -54,19 +54,38 @@ class AnswerTimerNotifier extends StateNotifier<TimerModel?> {
 
  class AnswerCountdownNotifier extends StateNotifier<int> {
    Timer? _timer;
+   DateTime? _endTime;
+   void Function()? _onExpire;
 
    AnswerCountdownNotifier() : super(0);
 
-   void startTimer(int remainingSeconds) {
-     state = remainingSeconds;
+   void startTimer(int remainingSeconds, {void Function()? onExpire}) {
+     _timer?.cancel();
+     _onExpire = onExpire;
+     _endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
+     _tick();
+     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+   }
 
-     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-       if (state <= 0 || !mounted) {
-         timer.cancel();
-         return;
-       }
-       state--;
-     });
+   void sync() {
+     if (_endTime != null) _tick();
+   }
+
+   void _tick() {
+     if (!mounted) {
+       _timer?.cancel();
+       return;
+     }
+     final remaining = _endTime!.difference(DateTime.now()).inSeconds;
+     if (remaining <= 0) {
+       state = 0;
+       _timer?.cancel();
+       final callback = _onExpire;
+       _onExpire = null;
+       callback?.call();
+       return;
+     }
+     state = remaining;
    }
 
    @override
