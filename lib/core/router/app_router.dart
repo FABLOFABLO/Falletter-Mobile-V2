@@ -24,6 +24,7 @@ import 'package:falletter_mobile_v2/features/notification/presentation/view/noti
 import 'package:falletter_mobile_v2/features/letter/presentation/view/send_letter_view.dart';
 import 'package:falletter_mobile_v2/features/notice/presentation/view/notice_view.dart';
 import 'package:falletter_mobile_v2/features/notice/presentation/view/notice_detail_view.dart';
+import 'package:falletter_mobile_v2/features/notice/presentation/view/notice_hint_view.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/view/sign_in/signin_view.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/view/sign_up/email_view.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/view/sign_up/join_agreement_view.dart';
@@ -183,6 +184,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) {
                       return FalletterNoticeDetailView(
+                        notice: state.extra as NoticeItem,
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'hint',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) {
+                      return NoticeHintView(
                         notice: state.extra as NoticeItem,
                       );
                     },

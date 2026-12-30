@@ -3,6 +3,7 @@ abstract class RoutePaths {
   static const letter = '/letter';
   static const answer = '/answer';
   static const notice = '/notice';
+  static const noticeHint = '/notice/hint';
   static const mypage = '/mypage';
 
   static const gender = '/signup/gender';
