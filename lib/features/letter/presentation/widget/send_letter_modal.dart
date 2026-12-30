@@ -43,7 +43,7 @@ class _SendLetterModalState extends ConsumerState<SendLetterModal>
         children: [
           Text(
             '${widget.sendName}에게\n레터를 전송할게요.',
-            style: FalletterTextStyle.body1,
+            style: FalletterTextStyle.body1.copyWith(color: Colors.white),
             textAlign: TextAlign.center,
           ),
           Lottie.asset(
@@ -60,7 +60,7 @@ class _SendLetterModalState extends ConsumerState<SendLetterModal>
           ),
           Text(
             '레터는 지금부터 12시간 후에 도착합니다.',
-            style: FalletterTextStyle.body3,
+            style: FalletterTextStyle.body3.copyWith(color: Colors.white),
           ),
         ],
       ),

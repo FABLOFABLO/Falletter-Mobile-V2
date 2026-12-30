@@ -28,14 +28,14 @@ class HintUnlockDialog extends ConsumerWidget {
           children: [
             Text(
               "브릭 $requiredBricks개로 힌트를 보실건가요?",
-              style: FalletterTextStyle.body1,
+              style: FalletterTextStyle.body1.copyWith(color: Colors.white),
             ),
             const SizedBox(height: 32),
             _buildBrickIcon(themeColors, context),
             const SizedBox(height: 24),
             Text(
               "브릭 $requiredBricks개가 차감됩니다.",
-              style: FalletterTextStyle.body2,
+              style: FalletterTextStyle.body2.copyWith(color: Colors.white),
             ),
             const SizedBox(height: 40),
             Row(
