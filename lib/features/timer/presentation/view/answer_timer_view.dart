@@ -26,7 +26,7 @@ class _AnswerTimerViewState extends ConsumerState<AnswerTimerView> {
     final remainingSeconds = ref.watch(answerCountdownProvider);
 
     final duration = Duration(seconds: remainingSeconds);
-    final totalSeconds = 14400;
+    final totalSeconds = 7200;
 
     final minutes =
     duration.inMinutes.remainder(60).toString().padLeft(2, '0');
