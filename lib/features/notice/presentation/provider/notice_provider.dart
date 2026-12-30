@@ -65,6 +65,44 @@ class NoticeListNotifier extends StateNotifier<NoticeListState> {
     await loadNotices();
   }
 
+  Future<NoticeItem?> findHintedNotice({
+    required String question,
+    required Set<int> userIds,
+    required DateTime usedAt,
+    required int hintAmount,
+  }) async {
+    List<NoticeItem> search() => state.notices
+        .where(
+          (notice) =>
+              notice.question == question &&
+              userIds.contains(notice.writerUserId) &&
+              userIds.contains(notice.targetUserId) &&
+              !notice.createdAt.isAfter(usedAt),
+        )
+        .toList();
+
+    var candidates = search();
+    if (candidates.isEmpty) {
+      await loadNotices();
+      if (state.error != null) throw Exception(state.error);
+      candidates = search();
+    }
+    if (candidates.isEmpty) return null;
+
+    candidates.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    if (candidates.length == 1) return candidates.first;
+
+    for (final notice in candidates) {
+      try {
+        final hint = await _apiService.getHint(answerId: notice.id);
+        if (hint.unlockedCount >= hintAmount) return notice;
+      } catch (_) {
+        continue;
+      }
+    }
+    return candidates.first;
+  }
+
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
