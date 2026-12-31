@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+String toSingleLine(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');
+
 String balanceTwoLines(String text) {
   final trimmed = text.trim();
   final words = trimmed.split(RegExp(r'\s+'));

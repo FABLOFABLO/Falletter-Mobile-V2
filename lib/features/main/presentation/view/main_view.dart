@@ -20,6 +20,7 @@ import 'package:falletter_mobile_v2/features/post/presentation/provider/posts_pr
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
 import 'package:falletter_mobile_v2/features/user/presentation/provider/student_provider.dart';
+import 'package:falletter_mobile_v2/core/utils/text_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -191,14 +192,16 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            post.title,
+                            toSingleLine(post.title),
+                            maxLines: 1,
                             style: FalletterTextStyle.subTitle2,
                             overflow: TextOverflow.ellipsis,
                           ),
                           Padding(
                             padding: EdgeInsets.symmetric(vertical: 3),
                             child: Text(
-                              post.content.replaceAll(RegExp(r'[\n\r]+'), ' '),
+                              toSingleLine(post.content),
+                              maxLines: 1,
                               style: FalletterTextStyle.body4,
                               overflow: TextOverflow.ellipsis,
                             ),

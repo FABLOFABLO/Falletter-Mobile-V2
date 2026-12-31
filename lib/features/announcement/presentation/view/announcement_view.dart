@@ -5,6 +5,7 @@ import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/features/announcement/presentation/provider/announcement_provider.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
+import 'package:falletter_mobile_v2/core/utils/text_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -49,7 +50,12 @@ class _AnnouncementViewState extends ConsumerState<AnnouncementView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(notice.title, style: FalletterTextStyle.subTitle2),
+                  Text(
+                    toSingleLine(notice.title),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FalletterTextStyle.subTitle2,
+                  ),
                   SizedBox(height: 4),
                   Row(
                     children: [

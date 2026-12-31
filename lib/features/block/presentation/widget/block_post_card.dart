@@ -2,6 +2,7 @@ import 'package:falletter_mobile_v2/core/components/button/content_card_button.d
 import 'package:falletter_mobile_v2/core/constants/color.dart';
 import 'package:falletter_mobile_v2/core/constants/text_style.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
+import 'package:falletter_mobile_v2/core/utils/text_utils.dart';
 import 'package:flutter/material.dart';
 
 class BlockPostCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class BlockPostCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    title,
+                    toSingleLine(title),
                     style: FalletterTextStyle.subTitle2,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -52,7 +53,8 @@ class BlockPostCard extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                content.replaceAll(RegExp(r'[\n\r]+'), ' '),
+                toSingleLine(content),
+                maxLines: 1,
                 style: FalletterTextStyle.body4.copyWith(
                   color: FalletterColor.gray400,
                 ),
