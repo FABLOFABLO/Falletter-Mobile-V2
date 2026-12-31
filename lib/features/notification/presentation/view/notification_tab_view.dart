@@ -5,6 +5,7 @@ import 'package:falletter_mobile_v2/core/constants/text_style.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/core/router/route_paths.dart';
+import 'package:falletter_mobile_v2/core/utils/text_utils.dart';
 import 'package:falletter_mobile_v2/core/utils/time_utils.dart';
 import 'package:falletter_mobile_v2/features/notification/presentation/widget/block_card.dart';
 import 'package:falletter_mobile_v2/features/notification/presentation/widget/warning_card.dart';
@@ -62,6 +63,10 @@ class _NotificationTabViewState extends ConsumerState<NotificationTabView> {
             return WarningCard(notification: notification);
           }
 
+          final hasFullContent =
+              notification.type == 'COMMENT' ||
+              notification.type == 'ADMIN_NOTICE';
+
           return ContentCardButton(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -97,7 +102,14 @@ class _NotificationTabViewState extends ConsumerState<NotificationTabView> {
                   ),
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text(notification.body, style: metaTextStyle),
+                    child: Text(
+                      hasFullContent
+                          ? toSingleLine(notification.body)
+                          : notification.body,
+                      maxLines: hasFullContent ? 1 : null,
+                      overflow: hasFullContent ? TextOverflow.ellipsis : null,
+                      style: metaTextStyle,
+                    ),
                   ),
                   Row(
                     children: [

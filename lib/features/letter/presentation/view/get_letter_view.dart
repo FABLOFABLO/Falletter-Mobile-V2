@@ -10,6 +10,7 @@ import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
 import 'package:falletter_mobile_v2/core/utils/date_time.dart';
 import 'package:falletter_mobile_v2/features/letter/presentation/provider/get_letter_provider.dart';
+import 'package:falletter_mobile_v2/core/utils/text_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -150,7 +151,9 @@ class _GetLetterViewState extends ConsumerState<GetLetterView> {
                                           ],
                                         )
                                       : Text(
-                                          letter.content,
+                                          toSingleLine(letter.content),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: FalletterTextStyle.body4
                                               .copyWith(
                                                 color: FalletterColor.gray500,
