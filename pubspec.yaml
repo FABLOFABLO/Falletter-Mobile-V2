@@ -26,6 +26,9 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   uuid: ^4.5.3
   shared_preferences: ^2.2.2
+  firebase_remote_config: ^6.5.3
+  package_info_plus: ^9.0.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

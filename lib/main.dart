@@ -5,6 +5,7 @@ import 'package:falletter_mobile_v2/core/router/app_router.dart';
 import 'package:falletter_mobile_v2/core/theme/falletter_theme.dart';
 import 'package:falletter_mobile_v2/core/theme/theme_mode.dart';
 import 'package:falletter_mobile_v2/core/fcm/fcm_service.dart';
+import 'package:falletter_mobile_v2/features/app_status/presentation/widget/app_status_gate.dart';
 import 'package:falletter_mobile_v2/features/splash/presentation/widget/splash_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +103,9 @@ class _MyAppState extends ConsumerState<MyApp> {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.noScaling,
           ),
-          child: SplashGate(child: child ?? const SizedBox()),
+          child: AppStatusGate(
+            child: SplashGate(child: child ?? const SizedBox()),
+          ),
         );
       },
     );

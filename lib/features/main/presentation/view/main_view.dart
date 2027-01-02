@@ -10,6 +10,8 @@ import 'package:falletter_mobile_v2/core/providers/bottom_nav_provider.dart';
 import 'package:falletter_mobile_v2/core/providers/suspend_guard.dart';
 import 'package:falletter_mobile_v2/core/providers/theme/theme_state.dart';
 import 'package:falletter_mobile_v2/core/theme/app_theme_color.dart';
+import 'package:falletter_mobile_v2/features/app_status/data/model/app_status_model.dart';
+import 'package:falletter_mobile_v2/features/app_status/presentation/provider/app_status_provider.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/provider/signup_provider.dart';
 import 'package:falletter_mobile_v2/features/auth/presentation/widget/sign_up_complete_modal.dart';
 import 'package:falletter_mobile_v2/features/letter/data/model/get_letter_model.dart';
@@ -83,6 +85,9 @@ class _FalletterMainViewState extends ConsumerState<FalletterMainView>
       final letters = ref.read(getLetterProvider);
 
       final newLetters = await getNewLetters(letters);
+
+      if (!mounted) return;
+      if (ref.read(appStatusProvider).status != AppStatus.normal) return;
 
       if (newLetters.isNotEmpty && context.mounted) {
         hasShownLetterPopupThisSession = true;
