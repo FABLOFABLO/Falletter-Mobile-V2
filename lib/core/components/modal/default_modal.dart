@@ -75,10 +75,14 @@ class _DefaultModalState extends State<DefaultModal> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              widget.description,
-              style: FalletterTextStyle.body3.copyWith(
-                color: isDark ? FalletterColor.gray400 : FalletterColor.gray700,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Text(
+                  widget.description,
+                  style: FalletterTextStyle.body3.copyWith(
+                    color: isDark ? FalletterColor.gray400 : FalletterColor.gray700,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 20),
